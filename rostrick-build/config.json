@@ -51,6 +51,9 @@
     "min_version": 120,
     "force_version": 0
   },
+  "update_mode": "silent_updates",
+  "update_reload": false,
+  "update_toast": false,
   "deeplinks": {
     "enabled": true,
     "scheme": "",
