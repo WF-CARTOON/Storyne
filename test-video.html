@@ -32,7 +32,7 @@ video{width:100%;height:100%;background:#000;display:block}
 .wait{background:rgba(251,191,36,.15);color:var(--w)}
 .idle{background:#243329;color:var(--m)}
 .meta{font-size:12.5px;color:var(--m);margin-top:8px;line-height:1.7;direction:ltr;text-align:left;word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace}
-.msg{font-size:13.5px;margin-top:8px;line-height:1.7;min-height:1em}
+.msg{white-space:pre-line;font-size:13.5px;margin-top:8px;line-height:1.7;min-height:1em}
 #dlbar{height:14px;border-radius:10px;background:#0c120f;border:1px solid var(--bd);overflow:hidden;direction:ltr;margin-top:10px;display:none}
 #dlbar u{display:block;height:100%;width:0;background:var(--b);border-radius:10px;transition:width .25s}
 .warn{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.4);color:var(--w);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7;margin-bottom:14px;display:none}
@@ -74,7 +74,7 @@ video{width:100%;height:100%;background:#000;display:block}
   <p>رابط كامل من مضيف تطبيقك. يُبثّ عبر الإنترنت دون أي تنزيل، وإن كان الملف مقسّمًا (<code dir="ltr">.parts.json</code>) يُلصق أثناء البث.</p>
   <label for="hu">رابط الملف</label>
   <input id="hu" placeholder="https://اسم-مضيف-التطبيق/app/uploads/x.mp4" autocapitalize="off" autocomplete="off" spellcheck="false">
-  <div class="row"><button class="blue" id="go2">تشغيل من الرابط</button></div>
+  <div class="row"><button class="blue" id="go2">تشغيل من الرابط</button><button class="sec" id="dg2">فحص الرابط</button></div>
   <div class="vwrap"><video id="v2" controls playsinline preload="metadata"></video></div>
   <div class="meta" id="m2"></div>
   <div class="msg" id="s2"></div>
@@ -115,7 +115,7 @@ video{width:100%;height:100%;background:#000;display:block}
       function fin(r){ if(done)return; done=true; clearTimeout(to); v.onloadedmetadata=v.onerror=null; res(r); }
       to=setTimeout(function(){ fin({ok:false,why:'انتهت المهلة (10 ثوانٍ) دون أن يبدأ الفيديو'}); },10000);
       v.onloadedmetadata=function(){ fin({ok:true,dur:v.duration,w:v.videoWidth,h:v.videoHeight}); };
-      v.onerror=function(){ var c=(v.error&&v.error.code)||4; fin({ok:false,why:ERR[c]||'فشل التشغيل'}); };
+      v.onerror=function(){ var c=(v.error&&v.error.code)||4; fin({ok:false,why:(ERR[c]||'فشل التشغيل')+' (رمز '+c+(v.error&&v.error.message?': '+v.error.message:'')+')'}); };
       v.removeAttribute('src'); v.load(); v.src=url; v.load();
     }).then(function(r){
       if(r.ok){
@@ -151,6 +151,33 @@ video{width:100%;height:100%;background:#000;display:block}
     if(!/^https?:\/\//i.test(u)){ badge(2,'bad','رابط ناقص'); say(2,'اكتب الرابط كاملًا يبدأ بـ https://','#f87171'); return; }
     store('rt_media_http',u);
     play(2,u);
+  };
+
+  // فحص الرابط: يطلب أول 1KB من الملف بـ Range ويشرح النتيجة بوضوح
+  $('dg2').onclick=async function(){
+    var u=($('hu').value||'').trim();
+    if(!/^https?:\/\//i.test(u)){ badge(2,'bad','رابط ناقص'); say(2,'اكتب الرابط كاملًا يبدأ بـ https://','#f87171'); return; }
+    if(/\.parts\.json(\?|$)/i.test(u)){ badge(2,'bad','الرابط خطأ'); say(2,'هذا رابط ملف التقسيم وليس الفيديو. احذف .parts.json من آخر الرابط.','#f87171'); return; }
+    badge(2,'wait','جاري الفحص…'); say(2,'');
+    var out=[];
+    try{
+      var r=await fetch(u,{headers:{Range:'bytes=0-1023'}});
+      var cr=r.headers.get('content-range')||'', ct=r.headers.get('content-type')||'';
+      var buf=new Uint8Array(await r.arrayBuffer());
+      var sig=String.fromCharCode.apply(null,Array.prototype.slice.call(buf,4,8));
+      out.push('الحالة: '+r.status+' — النوع: '+(ct||'؟')+(cr?' — Content-Range: '+cr:''));
+      if((r.status===206||r.status===200)&&sig==='ftyp'){
+        var m=/\/(\d+)$/.exec(cr);
+        badge(2,'ok','الرابط سليم');
+        say(2,out.join('\n')+'\nأول بايتات الملف فيديو MP4 صحيح'+(m?'، حجمه الكلي '+(m[1]/1048576).toFixed(1)+' MB':'')+'. لو ما يشتغل التشغيل بعدها فالمشكلة في الترميز أو في بقية الأجزاء.','#4ade80');
+      }else if(r.status===404){
+        badge(2,'bad','404'); say(2,out.join('\n')+'\nالخادم يقول الملف غير موجود ولم يتم لصق الأجزاء. إن كان الملف مقسّمًا فالتطبيق على قالب قديم (أو المضيف غير مضيف التطبيق).','#f87171');
+      }else{
+        badge(2,'bad','غير فيديو'); say(2,out.join('\n')+'\nالرد ليس ملف MP4 (غالبًا صفحة HTML أو JSON). تأكد من الرابط.','#f87171');
+      }
+    }catch(e){
+      badge(2,'bad','انحجب'); say(2,'الطلب انحجب قبل أن يصل ('+(e&&e.message||e)+'). هذا يحصل عادة لما يكون القالب قديمًا (الخادم لا يسمح بطلب من الصفحة المحلية)، أو لا يوجد إنترنت.','#f87171');
+    }
   };
 
   // 3) download
