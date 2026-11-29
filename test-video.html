@@ -3,231 +3,190 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>تجربة فيديو من uploads</title>
+<title>طرق تشغيل الفيديو في RosTrick</title>
 <style>
-:root{--bg:#0f1512;--card:#17201b;--bd:#2a3a30;--t:#eef5f0;--m:#9db1a3;--g:#4ade80;--r:#f87171;--w:#fbbf24}
+:root{--bg:#0f1512;--card:#17201b;--bd:#2a3a30;--t:#eef5f0;--m:#9db1a3;--g:#4ade80;--r:#f87171;--w:#fbbf24;--b:#58a6ff}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--t);font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif}
-body{padding:16px 16px calc(24px + env(safe-area-inset-bottom));max-width:720px;margin:auto}
+body{padding:16px 16px calc(28px + env(safe-area-inset-bottom));max-width:720px;margin:auto}
 h1{font-size:21px;margin:6px 0 4px}
-p.sub{margin:0 0 16px;color:var(--m);font-size:14px;line-height:1.7}
+p.sub{margin:0 0 16px;color:var(--m);font-size:14px;line-height:1.8}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.card h2 svg{flex:none;width:20px;height:20px}
+.card p{margin:0 0 10px;color:var(--m);font-size:13px;line-height:1.8}
 label{display:block;font-size:13px;color:var(--m);margin:0 0 6px}
 input{width:100%;background:#0c120f;border:1px solid var(--bd);border-radius:12px;color:var(--t);padding:12px;font-size:15px;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace}
-.row{display:flex;gap:10px;margin-top:12px}
-button{flex:1;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:700;background:var(--g);color:#05210f}
+.row{display:flex;gap:10px;margin-top:10px}
+button{flex:1;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:700;background:var(--g);color:#05210f;font-family:inherit}
 button.sec{background:#243329;color:var(--t)}
+button.blue{background:var(--b);color:#06203a}
+button.red{background:#3a1d1d;color:#fca5a5}
+button:disabled{opacity:.55}
 button:active{transform:scale(.98)}
-.vwrap{border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
+.vwrap{border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;margin-top:10px}
 video{width:100%;height:100%;background:#000;display:block}
-.badge{display:inline-block;padding:4px 12px;border-radius:30px;font-size:13px;font-weight:700;margin-bottom:10px}
+.badge{display:inline-block;padding:4px 12px;border-radius:30px;font-size:13px;font-weight:700}
 .ok{background:rgba(74,222,128,.15);color:var(--g)}
 .bad{background:rgba(248,113,113,.15);color:var(--r)}
 .wait{background:rgba(251,191,36,.15);color:var(--w)}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px;line-height:1.6}
-.kv b{color:var(--m);font-weight:400}
-.kv span{direction:ltr;text-align:left;word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace}
-.try{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd);font-size:13px}
-.try:first-child{border-top:0}
-.try .st{flex:none;width:64px;text-align:center;border-radius:20px;padding:2px 0;font-weight:700;font-size:12px}
-.try code{direction:ltr;text-align:left;word-break:break-all;flex:1;color:var(--m);font-family:ui-monospace,Menlo,Consolas,monospace}
+.idle{background:#243329;color:var(--m)}
+.meta{font-size:12.5px;color:var(--m);margin-top:8px;line-height:1.7;direction:ltr;text-align:left;word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace}
+.msg{font-size:13.5px;margin-top:8px;line-height:1.7;min-height:1em}
+#dlbar{height:14px;border-radius:10px;background:#0c120f;border:1px solid var(--bd);overflow:hidden;direction:ltr;margin-top:10px;display:none}
+#dlbar u{display:block;height:100%;width:0;background:var(--b);border-radius:10px;transition:width .25s}
 .warn{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.4);color:var(--w);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7;margin-bottom:14px;display:none}
-h2{font-size:15px;margin:0 0 10px}
-#dlbar{height:14px;border-radius:10px;background:#0c120f;border:1px solid var(--bd);overflow:hidden;direction:ltr}
-#dlbar u{display:block;height:100%;width:0;background:#58a6ff;border-radius:10px;transition:width .25s}
-#dlst{font-size:14px;margin-top:8px;line-height:1.7}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 </style>
 </head>
 <body>
-<h1>تجربة تشغيل فيديو من مجلد uploads</h1>
-<p class="sub">الصفحة تجرّب عدة مسارات للملف داخل مجلد التطبيق، وتعرض لك أي مسار اشتغل. ضعها في نفس مجلد الصفحات (filesDir) وافتحها من التطبيق.</p>
-
+<h1>طرق تشغيل الفيديو في RosTrick</h1>
+<p class="sub">نفس الملف يُشغَّل بثلاث طرق: من مجلد التطبيق (filesDir)، أو من رابط http مباشر، أو بتنزيله أولًا بزر. اكتب اسم الملف ومساره وجرّب كل طريقة.</p>
 <div class="warn" id="warn"></div>
 
 <div class="card">
   <label for="nm">اسم الملف</label>
-  <input id="nm" value="SVID_20261023_084656_1.mp4" autocapitalize="off" autocomplete="off" spellcheck="false">
+  <input id="nm" value="SVID_20261128_160042_1.mp4" autocapitalize="off" autocomplete="off" spellcheck="false">
   <div style="height:10px"></div>
-  <label for="fd">المجلد (نسبةً إلى الصفحة)</label>
+  <label for="fd">مجلد الملف في المستودع</label>
   <input id="fd" value="app/uploads/" autocapitalize="off" autocomplete="off" spellcheck="false">
-  <div class="row">
-    <button id="go">تشغيل</button>
-    <button class="sec" id="rl">إعادة التجربة</button>
-  </div>
-  <div class="row">
-    <button id="dl" style="background:#58a6ff;color:#06203a">تنزيل الملف إلى الجهاز</button>
-  </div>
-  <div id="dlbox" style="display:none;margin-top:12px">
-    <div id="dlbar"><u></u></div>
-    <div id="dlst"></div>
-  </div>
 </div>
 
-<div class="card">
-  <span class="badge wait" id="bd">جاري الفحص…</span>
-  <div class="vwrap"><video id="v" controls playsinline preload="metadata"></video></div>
+<!-- 1) filesDir -->
+<div class="card" id="c1">
+  <div class="top">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>1) من مجلد التطبيق (filesDir)</h2>
+    <span class="badge idle" id="b1">لم يبدأ</span>
+  </div>
+  <p>مسار نسبي مثل <code dir="ltr">app/uploads/x.mp4</code>. لو الملف منزَّل يُقرأ من الجهاز، ولو لم يُنزَّل يُبثّ من الخادم تلقائيًا (وإن كان مقسّمًا يُلصق أثناء البث).</p>
+  <div class="row"><button id="go1">تشغيل</button><button class="red" id="rm">حذف النسخة المحلية</button></div>
+  <div class="vwrap"><video id="v1" controls playsinline preload="metadata"></video></div>
+  <div class="meta" id="m1"></div>
+  <div class="msg" id="s1"></div>
 </div>
 
-<div class="card">
-  <h2>المسارات المُجرَّبة</h2>
-  <div id="tries"></div>
+<!-- 2) http -->
+<div class="card" id="c2">
+  <div class="top">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="#58a6ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>2) رابط http مباشر</h2>
+    <span class="badge idle" id="b2">لم يبدأ</span>
+  </div>
+  <p>رابط كامل من مضيف تطبيقك. يُبثّ عبر الإنترنت دون أي تنزيل، وإن كان الملف مقسّمًا (<code dir="ltr">.parts.json</code>) يُلصق أثناء البث.</p>
+  <label for="hu">رابط الملف</label>
+  <input id="hu" placeholder="https://اسم-مضيف-التطبيق/app/uploads/x.mp4" autocapitalize="off" autocomplete="off" spellcheck="false">
+  <div class="row"><button class="blue" id="go2">تشغيل من الرابط</button></div>
+  <div class="vwrap"><video id="v2" controls playsinline preload="metadata"></video></div>
+  <div class="meta" id="m2"></div>
+  <div class="msg" id="s2"></div>
 </div>
 
-<div class="card">
-  <h2>تفاصيل</h2>
-  <div class="kv" id="kv"></div>
+<!-- 3) download -->
+<div class="card" id="c3">
+  <div class="top">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>3) تنزيل ثم تشغيل</h2>
+    <span class="badge idle" id="b3">لم يبدأ</span>
+  </div>
+  <p>الزر يستدعي <code dir="ltr">RosTrickPages.download</code> فيُنزِّل الملف (ولو مقسّمًا يُجمَّع) إلى مجلد التطبيق، ثم يُشغَّل من الجهاز بلا إنترنت.</p>
+  <div class="row"><button id="go3" style="background:var(--w);color:#2b1d00">تنزيل الملف</button></div>
+  <div id="dlbar"><u></u></div>
+  <div class="msg" id="s3"></div>
+  <div class="vwrap"><video id="v3" controls playsinline preload="metadata"></video></div>
+  <div class="meta" id="m3"></div>
 </div>
 
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
-  var v=$('v'), tries=$('tries'), bd=$('bd'), kv=$('kv'), warn=$('warn');
-  var ERR={1:'تم إيقاف التحميل',2:'خطأ في الشبكة أو القراءة',3:'تعذّر فك ترميز الفيديو',4:'الملف غير موجود أو الصيغة غير مدعومة'};
-
-  function pageDir(){ return location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/,''); }
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function cleanFolder(f){ f=(f||'').trim(); if(f && f.charAt(f.length-1)!=='/') f+='/'; return f.replace(/^\/+/,''); }
+  var ERR={1:'تم إيقاف التحميل',2:'خطأ في الشبكة أو القراءة',3:'تعذّر فك ترميز الفيديو',4:'الملف غير موجود أو الصيغة غير مدعومة'};
+  function folder(){ var f=($('fd').value||'').trim().replace(/^\/+/,''); if(f&&f.slice(-1)!=='/')f+='/'; return f; }
+  function repoPath(){ return folder()+($('nm').value||'').trim(); }
+  function relUrl(){ return repoPath().split('/').map(encodeURIComponent).join('/'); }
+  function badge(n,cls,txt){ var b=$('b'+n); b.className='badge '+cls; b.textContent=txt; }
+  function say(n,t,c){ var s=$('s'+n); s.textContent=t||''; s.style.color=c||''; }
+  function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){} return null; }
 
-  function candidates(){
-    var name=encodeURIComponent($('nm').value.trim()).replace(/%2F/g,'/');
-    var f=cleanFolder($('fd').value);
-    var list=[], seen={};
-    function add(rel){ var abs; try{abs=new URL(rel,location.href).href}catch(e){return}
-      if(seen[abs])return; seen[abs]=1; list.push({rel:rel,abs:abs}); }
-    var alt=[f];
-    if(/^app\//.test(f)) alt.push(f.replace(/^app\//,'')); else alt.push('app/'+f);
-    alt.forEach(function(x){ add(x+name); });
-    alt.forEach(function(x){ add('../'+x+name); });
-    return list;
-  }
-
-  // هل الملف موجود فعلًا؟ (XHR على file:// يصل للترويسة ثم نقطعه بلا تنزيل)
-  function exists(url){
+  // تشغيل فيديو في عنصر معيّن وإرجاع نتيجة (نجاح + مدة + أبعاد) أو سبب الفشل
+  function play(n,url){
+    var v=$('v'+n);
+    badge(n,'wait','جاري التحميل…'); say(n,''); $('m'+n).textContent=url;
     return new Promise(function(res){
-      try{
-        var x=new XMLHttpRequest(), done=false;
-        function fin(v){ if(done)return; done=true; try{x.abort()}catch(e){} res(v); }
-        x.onreadystatechange=function(){ if(x.readyState===3) fin(true); };
-        x.onprogress=function(e){ if(e.loaded>0) fin(true); };
-        x.onload=function(){ fin(true) };
-        x.onerror=function(){ fin(false) };
-        x.open('GET',url,true); x.send();
-        setTimeout(function(){ fin(null) },3000);
-      }catch(e){ res(null) }
+      var done=false, to;
+      function fin(r){ if(done)return; done=true; clearTimeout(to); v.onloadedmetadata=v.onerror=null; res(r); }
+      to=setTimeout(function(){ fin({ok:false,why:'انتهت المهلة (10 ثوانٍ) دون أن يبدأ الفيديو'}); },10000);
+      v.onloadedmetadata=function(){ fin({ok:true,dur:v.duration,w:v.videoWidth,h:v.videoHeight}); };
+      v.onerror=function(){ var c=(v.error&&v.error.code)||4; fin({ok:false,why:ERR[c]||'فشل التشغيل'}); };
+      v.removeAttribute('src'); v.load(); v.src=url; v.load();
+    }).then(function(r){
+      if(r.ok){
+        badge(n,'ok','اشتغل');
+        say(n,'المدة '+(isFinite(r.dur)?r.dur.toFixed(1)+' ث':'غير معروفة')+' — الأبعاد '+r.w+'×'+r.h,'#4ade80');
+      }else{ badge(n,'bad','فشل'); say(n,r.why,'#f87171'); }
+      return r;
     });
   }
 
-  // يفحص مسارًا واحدًا بعنصر فيديو مخفي
-  function probe(url){
-    return new Promise(function(res){
-      var t=document.createElement('video'); t.preload='metadata'; t.muted=true;
-      var done=false;
-      function fin(r){ if(done)return; done=true; clearTimeout(to); t.removeAttribute('src'); try{t.load()}catch(e){} res(r); }
-      var to=setTimeout(function(){fin({ok:false,why:'انتهت المهلة'})},5000);
-      t.onloadedmetadata=function(){ fin({ok:true,dur:t.duration,w:t.videoWidth,h:t.videoHeight}) };
-      t.onerror=function(){
-        var code=(t.error&&t.error.code)||4;
-        exists(url).then(function(ex){
-          var why;
-          if(ex===false) why='الملف غير موجود في هذا المسار';
-          else if(ex===true) why=(code===4||code===3)?'الملف موجود لكن صيغته أو ترميزه غير مدعوم على جهازك':'الملف موجود لكن فشل تشغيله ('+ERR[code]+')';
-          else why=ERR[code];
-          fin({ok:false,why:why,ex:ex});
-        });
-      };
-      t.src=url;
-    });
-  }
-
-  function row(c,state,why){
-    var cls=state==='ok'?'ok':state==='bad'?'bad':'wait';
-    var txt=state==='ok'?'اشتغل':state==='bad'?'فشل':'…';
-    return '<div class="try"><span class="st badge '+cls+'" style="margin:0">'+txt+'</span><code>'+esc(c.rel)+(why?'<br><span style="color:#f87171">'+esc(why)+'</span>':'')+'</code></div>';
-  }
-
-  function info(pairs){
-    kv.innerHTML=pairs.map(function(p){return '<b>'+p[0]+'</b><span>'+esc(p[1])+'</span>'}).join('');
-  }
-
-  async function run(){
-    var list=candidates(); var rows=list.map(function(c){return row(c,'wait')});
-    tries.innerHTML=rows.join('');
-    bd.className='badge wait'; bd.textContent='جاري الفحص…';
-    v.removeAttribute('src'); v.load();
-    var winner=null, meta=null;
-    for(var i=0;i<list.length;i++){
-      var r=await probe(list[i].abs);
-      rows[i]=row(list[i],r.ok?'ok':'bad',r.ok?'':r.why);
-      tries.innerHTML=rows.join('');
-      if(r.ok&&!winner){winner=list[i];meta=r;}
-    }
-    var proto=location.protocol;
-    if(winner){
-      v.src=winner.abs; v.load();
-      bd.className='badge ok'; bd.textContent='تم العثور على الفيديو';
-      info([
-        ['المسار الصحيح',winner.rel],
-        ['الرابط الكامل',winner.abs],
-        ['المدة',isFinite(meta.dur)?meta.dur.toFixed(1)+' ثانية':'غير معروفة'],
-        ['الأبعاد',meta.w+' × '+meta.h],
-        ['الصفحة',location.href],
-        ['البروتوكول',proto]
-      ]);
-    }else{
-      bd.className='badge bad'; bd.textContent='ما قدرت أصل للملف';
-      info([
-        ['الصفحة',location.href],
-        ['مجلد الصفحة',pageDir()],
-        ['البروتوكول',proto],
-        ['المطلوب',cleanFolder($('fd').value)+$('nm').value.trim()]
-      ]);
-    }
-  }
-
-
-  // ===== تنزيل الملف من الخادم إلى filesDir عبر جسر RosTrickPages =====
-  var dlBtn=$('dl'), dlBox=$('dlbox'), dlBar=dlBox.querySelector('#dlbar u'), dlSt=$('dlst');
-  function repoPath(){ return cleanFolder($('fd').value)+$('nm').value.trim(); }
-  function dlMsg(t,c){ dlSt.textContent=t; dlSt.style.color=c||''; }
-  async function download(){
+  // 1) filesDir
+  function run1(){ return play(1,relUrl()); }
+  $('go1').onclick=run1;
+  $('rm').onclick=async function(){
     var P=window.RosTrickPages;
-    dlBox.style.display='block'; dlBar.style.width='0%'; dlBar.style.background='#58a6ff';
-    if(!P||typeof P.download!=='function'){
-      dlMsg('جسر التنزيل غير متوفر. افتح الصفحة من داخل التطبيق (RosTrickPages).','#f87171'); return;
-    }
-    var path=repoPath();
-    if(!path||path.charAt(path.length-1)==='/'){ dlMsg('اكتب اسم الملف أولًا.','#f87171'); return; }
-    try{ if(P.isDownloaded(path)){ dlMsg('الملف منزَّل مسبقًا، جاري إعادة تنزيله…'); } else dlMsg('جاري الاتصال بالخادم…'); }catch(e){}
-    dlBtn.disabled=true; dlBtn.style.opacity='.6';
+    if(!P||typeof P.remove!=='function'){ say(1,'جسر RosTrickPages غير متوفر. افتح الصفحة من داخل التطبيق.','#f87171'); return; }
+    try{
+      var ok=await P.remove(repoPath());
+      say(1,ok?'حُذفت النسخة المحلية. اضغط «تشغيل» لتجرّب البث من الخادم دون تنزيل.':'ما تم الحذف (ربما الملف غير منزَّل أصلًا).',ok?'#fbbf24':'#9db1a3');
+      badge(1,'idle','لم يبدأ'); $('v1').removeAttribute('src'); $('v1').load();
+    }catch(e){ say(1,'خطأ: '+(e&&e.message||e),'#f87171'); }
+  };
+
+  // 2) http
+  function defaultHttp(){
+    var saved=store('rt_media_http'); if(saved) return saved;
+    if(/^https?:$/.test(location.protocol)) return location.origin+'/'+relUrl();
+    return '';
+  }
+  $('hu').value=defaultHttp();
+  $('go2').onclick=function(){
+    var u=($('hu').value||'').trim();
+    if(!/^https?:\/\//i.test(u)){ badge(2,'bad','رابط ناقص'); say(2,'اكتب الرابط كاملًا يبدأ بـ https://','#f87171'); return; }
+    store('rt_media_http',u);
+    play(2,u);
+  };
+
+  // 3) download
+  var bar=$('dlbar'), barU=bar.querySelector('u');
+  $('go3').onclick=async function(){
+    var P=window.RosTrickPages, btn=$('go3'), path=repoPath();
+    bar.style.display='block'; barU.style.width='0%'; barU.style.background='#58a6ff'; barU.style.opacity='1';
+    if(!P||typeof P.download!=='function'){ badge(3,'bad','غير متوفر'); say(3,'جسر التنزيل غير متوفر. افتح الصفحة من داخل التطبيق (RosTrickPages).','#f87171'); return; }
+    if(!($('nm').value||'').trim()){ say(3,'اكتب اسم الملف أولًا.','#f87171'); return; }
+    btn.disabled=true; badge(3,'wait','جاري التنزيل…'); say(3,'جاري الاتصال بالخادم…');
     var t0=Date.now();
     try{
       var ok=await P.download(path,{onProgress:function(pct){
-        if(pct>=0){ dlBar.style.width=Math.min(100,pct)+'%'; dlMsg('جاري التنزيل… '+Math.floor(pct)+'%'); }
-        else { dlBar.style.width='100%'; dlBar.style.opacity='.5'; dlMsg('جاري التنزيل…'); }
+        if(pct>=0){ barU.style.width=Math.min(100,pct)+'%'; say(3,'جاري التنزيل… '+Math.floor(pct)+'%'); }
+        else { barU.style.width='100%'; barU.style.opacity='.5'; say(3,'جاري التنزيل…'); }
       }});
-      dlBar.style.opacity='1';
+      barU.style.opacity='1';
       if(ok){
-        dlBar.style.width='100%'; dlBar.style.background='#4ade80';
-        dlMsg('تم التنزيل ('+Math.round((Date.now()-t0)/1000)+' ث). جاري فحص الفيديو…','#4ade80');
-        await run();
-        dlMsg(bd.className.indexOf('ok')>=0?'تم التنزيل والفيديو جاهز للتشغيل.':'تم التنزيل لكن الفيديو ما اشتغل، شوف التفاصيل تحت.',bd.className.indexOf('ok')>=0?'#4ade80':'#fbbf24');
+        barU.style.width='100%'; barU.style.background='#4ade80';
+        say(3,'تم التنزيل خلال '+Math.max(1,Math.round((Date.now()-t0)/1000))+' ث. جاري تشغيله من الجهاز…','#4ade80');
+        await play(3,relUrl());
+        run1();
       }else{
-        dlBar.style.background='#f87171';
-        dlMsg('فشل التنزيل. تأكد أن الملف مرفوع في المستودع بنفس المسار ('+path+') وأن الإنترنت شغّال.','#f87171');
+        barU.style.background='#f87171'; badge(3,'bad','فشل التنزيل');
+        say(3,'فشل التنزيل. تأكد أن الملف مرفوع بنفس المسار ('+path+') وأن الإنترنت شغّال.','#f87171');
       }
-    }catch(e){ dlBar.style.background='#f87171'; dlMsg('خطأ: '+(e&&e.message||e),'#f87171'); }
-    dlBtn.disabled=false; dlBtn.style.opacity='1';
-  }
-  dlBtn.onclick=download;
-
-  $('go').onclick=run; $('rl').onclick=run;
-  $('nm').addEventListener('keydown',function(e){if(e.key==='Enter')run()});
+    }catch(e){ barU.style.background='#f87171'; badge(3,'bad','خطأ'); say(3,'خطأ: '+(e&&e.message||e),'#f87171'); }
+    btn.disabled=false;
+  };
 
   if(location.protocol!=='file:'){
-    warn.style.display='block';
-    warn.textContent='هذه الصفحة مفتوحة من '+location.protocol+' وليست من file://، فالصفحات الخارجية لا تقدر تقرأ ملفات التطبيق المحلية. افتحها من نفس مجلد الصفحات داخل التطبيق.';
+    var w=$('warn'); w.style.display='block';
+    w.textContent='الصفحة مفتوحة من '+location.protocol+' وليست من file://، فطريقة (1) و(3) تحتاج فتحها من مجلد الصفحات داخل التطبيق. طريقة (2) تشتغل من أي مكان.';
   }
-  run();
+  $('nm').addEventListener('keydown',function(e){ if(e.key==='Enter') run1(); });
+  run1();
 })();
 </script>
 </body>
