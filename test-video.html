@@ -91,7 +91,23 @@ h2{font-size:15px;margin:0 0 10px}
     return list;
   }
 
-  // يفحص مسارًا واحدًا بعنصر فيديو مخفي (لا يعتمد على fetch لأنه لا يعمل مع file://)
+  // هل الملف موجود فعلًا؟ (XHR على file:// يصل للترويسة ثم نقطعه بلا تنزيل)
+  function exists(url){
+    return new Promise(function(res){
+      try{
+        var x=new XMLHttpRequest(), done=false;
+        function fin(v){ if(done)return; done=true; try{x.abort()}catch(e){} res(v); }
+        x.onreadystatechange=function(){ if(x.readyState===3) fin(true); };
+        x.onprogress=function(e){ if(e.loaded>0) fin(true); };
+        x.onload=function(){ fin(true) };
+        x.onerror=function(){ fin(false) };
+        x.open('GET',url,true); x.send();
+        setTimeout(function(){ fin(null) },3000);
+      }catch(e){ res(null) }
+    });
+  }
+
+  // يفحص مسارًا واحدًا بعنصر فيديو مخفي
   function probe(url){
     return new Promise(function(res){
       var t=document.createElement('video'); t.preload='metadata'; t.muted=true;
@@ -99,7 +115,16 @@ h2{font-size:15px;margin:0 0 10px}
       function fin(r){ if(done)return; done=true; clearTimeout(to); t.removeAttribute('src'); try{t.load()}catch(e){} res(r); }
       var to=setTimeout(function(){fin({ok:false,why:'انتهت المهلة'})},5000);
       t.onloadedmetadata=function(){ fin({ok:true,dur:t.duration,w:t.videoWidth,h:t.videoHeight}) };
-      t.onerror=function(){ fin({ok:false,why:ERR[(t.error&&t.error.code)||4]}) };
+      t.onerror=function(){
+        var code=(t.error&&t.error.code)||4;
+        exists(url).then(function(ex){
+          var why;
+          if(ex===false) why='الملف غير موجود في هذا المسار';
+          else if(ex===true) why=(code===4||code===3)?'الملف موجود لكن صيغته أو ترميزه غير مدعوم على جهازك':'الملف موجود لكن فشل تشغيله ('+ERR[code]+')';
+          else why=ERR[code];
+          fin({ok:false,why:why,ex:ex});
+        });
+      };
       t.src=url;
     });
   }
