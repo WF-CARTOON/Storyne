@@ -65,7 +65,12 @@
     "extra_fingerprints": []
   },
   "ocr": {
-    "enabled": false
+    "enabled": true,
+    "languages": [
+      "ara",
+      "eng"
+    ],
+    "quality": "fast"
   },
   "intents": {},
   "hardware": {},
