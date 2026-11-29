@@ -54,6 +54,7 @@
   "update_mode": "silent_updates",
   "update_reload": false,
   "update_toast": false,
+  "update_notif": true,
   "deeplinks": {
     "enabled": true,
     "scheme": "",
