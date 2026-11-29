@@ -33,6 +33,9 @@ video{width:100%;height:100%;background:#000;display:block}
 .try code{direction:ltr;text-align:left;word-break:break-all;flex:1;color:var(--m);font-family:ui-monospace,Menlo,Consolas,monospace}
 .warn{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.4);color:var(--w);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7;margin-bottom:14px;display:none}
 h2{font-size:15px;margin:0 0 10px}
+#dlbar{height:14px;border-radius:10px;background:#0c120f;border:1px solid var(--bd);overflow:hidden;direction:ltr}
+#dlbar u{display:block;height:100%;width:0;background:#58a6ff;border-radius:10px;transition:width .25s}
+#dlst{font-size:14px;margin-top:8px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -50,6 +53,13 @@ h2{font-size:15px;margin:0 0 10px}
   <div class="row">
     <button id="go">تشغيل</button>
     <button class="sec" id="rl">إعادة التجربة</button>
+  </div>
+  <div class="row">
+    <button id="dl" style="background:#58a6ff;color:#06203a">تنزيل الملف إلى الجهاز</button>
+  </div>
+  <div id="dlbox" style="display:none;margin-top:12px">
+    <div id="dlbar"><u></u></div>
+    <div id="dlst"></div>
   </div>
 </div>
 
@@ -173,6 +183,42 @@ h2{font-size:15px;margin:0 0 10px}
       ]);
     }
   }
+
+
+  // ===== تنزيل الملف من الخادم إلى filesDir عبر جسر RosTrickPages =====
+  var dlBtn=$('dl'), dlBox=$('dlbox'), dlBar=dlBox.querySelector('#dlbar u'), dlSt=$('dlst');
+  function repoPath(){ return cleanFolder($('fd').value)+$('nm').value.trim(); }
+  function dlMsg(t,c){ dlSt.textContent=t; dlSt.style.color=c||''; }
+  async function download(){
+    var P=window.RosTrickPages;
+    dlBox.style.display='block'; dlBar.style.width='0%'; dlBar.style.background='#58a6ff';
+    if(!P||typeof P.download!=='function'){
+      dlMsg('جسر التنزيل غير متوفر. افتح الصفحة من داخل التطبيق (RosTrickPages).','#f87171'); return;
+    }
+    var path=repoPath();
+    if(!path||path.charAt(path.length-1)==='/'){ dlMsg('اكتب اسم الملف أولًا.','#f87171'); return; }
+    try{ if(P.isDownloaded(path)){ dlMsg('الملف منزَّل مسبقًا، جاري إعادة تنزيله…'); } else dlMsg('جاري الاتصال بالخادم…'); }catch(e){}
+    dlBtn.disabled=true; dlBtn.style.opacity='.6';
+    var t0=Date.now();
+    try{
+      var ok=await P.download(path,{onProgress:function(pct){
+        if(pct>=0){ dlBar.style.width=Math.min(100,pct)+'%'; dlMsg('جاري التنزيل… '+Math.floor(pct)+'%'); }
+        else { dlBar.style.width='100%'; dlBar.style.opacity='.5'; dlMsg('جاري التنزيل…'); }
+      }});
+      dlBar.style.opacity='1';
+      if(ok){
+        dlBar.style.width='100%'; dlBar.style.background='#4ade80';
+        dlMsg('تم التنزيل ('+Math.round((Date.now()-t0)/1000)+' ث). جاري فحص الفيديو…','#4ade80');
+        await run();
+        dlMsg(bd.className.indexOf('ok')>=0?'تم التنزيل والفيديو جاهز للتشغيل.':'تم التنزيل لكن الفيديو ما اشتغل، شوف التفاصيل تحت.',bd.className.indexOf('ok')>=0?'#4ade80':'#fbbf24');
+      }else{
+        dlBar.style.background='#f87171';
+        dlMsg('فشل التنزيل. تأكد أن الملف مرفوع في المستودع بنفس المسار ('+path+') وأن الإنترنت شغّال.','#f87171');
+      }
+    }catch(e){ dlBar.style.background='#f87171'; dlMsg('خطأ: '+(e&&e.message||e),'#f87171'); }
+    dlBtn.disabled=false; dlBtn.style.opacity='1';
+  }
+  dlBtn.onclick=download;
 
   $('go').onclick=run; $('rl').onclick=run;
   $('nm').addEventListener('keydown',function(e){if(e.key==='Enter')run()});
