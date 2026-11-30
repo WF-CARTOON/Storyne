@@ -1,2 +1,5 @@
 rostrick-draft/
 rostrick-worker.js
+.git
+.github
+node_modules
