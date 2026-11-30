@@ -78,6 +78,7 @@ video{width:100%;height:100%;background:#000;display:block}
   <div class="vwrap"><video id="v2" controls playsinline preload="metadata"></video></div>
   <div class="meta" id="m2"></div>
   <div class="msg" id="s2"></div>
+  <div class="msg" id="d2" style="border-top:1px dashed var(--bd);padding-top:8px"></div>
 </div>
 
 <!-- 3) download -->
@@ -153,31 +154,48 @@ video{width:100%;height:100%;background:#000;display:block}
     play(2,u);
   };
 
-  // فحص الرابط: يطلب أول 1KB من الملف بـ Range ويشرح النتيجة بوضوح
+  // فحص الرابط: Range + هل الملف مقسّم + نوع الترميز. نتيجته في مربع منفصل (d2) حتى لا تغطي على رسالة التشغيل
+  function sayD(t,c){ var d=$('d2'); d.textContent=t||''; d.style.color=c||''; }
+  function ascii(u8){ var o='',i; for(i=0;i<u8.length;i++){ var c=u8[i]; o+=(c>=32&&c<127)?String.fromCharCode(c):'.'; } return o; }
+  async function getRange(u,rg){ var r=await fetch(u,{headers:{Range:rg}}); return {r:r,b:new Uint8Array(await r.arrayBuffer())}; }
   $('dg2').onclick=async function(){
     var u=($('hu').value||'').trim();
-    if(!/^https?:\/\//i.test(u)){ badge(2,'bad','رابط ناقص'); say(2,'اكتب الرابط كاملًا يبدأ بـ https://','#f87171'); return; }
-    if(/\.parts\.json(\?|$)/i.test(u)){ badge(2,'bad','الرابط خطأ'); say(2,'هذا رابط ملف التقسيم وليس الفيديو. احذف .parts.json من آخر الرابط.','#f87171'); return; }
-    badge(2,'wait','جاري الفحص…'); say(2,'');
-    var out=[];
+    if(!/^https?:\/\//i.test(u)){ sayD('اكتب الرابط كاملًا يبدأ بـ https://','#f87171'); return; }
+    if(/\.parts\.json(\?|$)/i.test(u)){ sayD('هذا رابط ملف التقسيم وليس الفيديو. احذف .parts.json من آخر الرابط.','#f87171'); return; }
+    sayD('جاري الفحص…','#fbbf24');
+    var L=[], good=true;
     try{
-      var r=await fetch(u,{headers:{Range:'bytes=0-1023'}});
-      var cr=r.headers.get('content-range')||'', ct=r.headers.get('content-type')||'';
-      var buf=new Uint8Array(await r.arrayBuffer());
-      var sig=String.fromCharCode.apply(null,Array.prototype.slice.call(buf,4,8));
-      out.push('الحالة: '+r.status+' — النوع: '+(ct||'؟')+(cr?' — Content-Range: '+cr:''));
-      if((r.status===206||r.status===200)&&sig==='ftyp'){
-        var m=/\/(\d+)$/.exec(cr);
-        badge(2,'ok','الرابط سليم');
-        say(2,out.join('\n')+'\nأول بايتات الملف فيديو MP4 صحيح'+(m?'، حجمه الكلي '+(m[1]/1048576).toFixed(1)+' MB':'')+'. لو ما يشتغل التشغيل بعدها فالمشكلة في الترميز أو في بقية الأجزاء.','#4ade80');
-      }else if(r.status===404){
-        badge(2,'bad','404'); say(2,out.join('\n')+'\nالخادم يقول الملف غير موجود ولم يتم لصق الأجزاء. إن كان الملف مقسّمًا فالتطبيق على قالب قديم (أو المضيف غير مضيف التطبيق).','#f87171');
+      var h=await getRange(u,'bytes=0-524287');
+      var cr=h.r.headers.get('content-range')||'', ct=h.r.headers.get('content-type')||'';
+      L.push('1) الحالة '+h.r.status+' — النوع '+(ct||'؟')+(cr?' — '+cr:''));
+      var head=ascii(h.b);
+      if(!((h.r.status===206||h.r.status===200)&&head.substr(4,4)==='ftyp')){
+        good=false;
+        L.push(h.r.status===404?'الخادم يقول غير موجود ولم يتم لصق الأجزاء (قالب قديم أو لا يوجد ملف مقسّم بهذا الاسم).':'الرد ليس MP4 (غالبًا صفحة HTML أو JSON). تأكد من الرابط.');
       }else{
-        badge(2,'bad','غير فيديو'); say(2,out.join('\n')+'\nالرد ليس ملف MP4 (غالبًا صفحة HTML أو JSON). تأكد من الرابط.','#f87171');
+        var m=/\/(\d+)$/.exec(cr); var total=m?+m[1]:0;
+        L.push('2) أول بايتات الملف MP4 صحيح'+(total?'، الحجم الكلي '+(total/1048576).toFixed(1)+' MB':''));
+        // هل مقسّم؟
+        try{
+          var mr=await fetch(u+'.parts.json'); 
+          if(mr.ok){ var mj=await mr.json(); L.push('3) الملف مقسّم إلى '+(mj.parts?mj.parts.length:'؟')+' جزء (يُلصق أثناء التشغيل)'); }
+          else L.push('3) لا يوجد ملف تقسيم بجانبه (الملف غير مقسّم، أو الخادم لا يسمح بقراءته من الصفحة)');
+        }catch(e){ L.push('3) تعذّر قراءة ملف التقسيم من الصفحة (لا يعني بالضرورة أنه غير موجود)'); }
+        // الترميز: يظهر داخل moov (بداية الملف أو نهايته)
+        var tail=null; try{ tail=(await getRange(u,'bytes=-524288')).b; }catch(e){}
+        var txt=head+(tail?ascii(tail):'');
+        var hasMoov=/moov/.test(txt);
+        var found=[]; ['avc1','hvc1','hev1','av01','vp09','mp4a','ac-3','ec-3','Opus','alac'].forEach(function(k){ if(txt.indexOf(k)>=0) found.push(k); });
+        var test={avc1:'video/mp4; codecs="avc1.42E01E"',hvc1:'video/mp4; codecs="hvc1.1.6.L93.B0"',hev1:'video/mp4; codecs="hev1.1.6.L93.B0"',av01:'video/mp4; codecs="av01.0.05M.08"',vp09:'video/mp4; codecs="vp09.00.10.08"',mp4a:'audio/mp4; codecs="mp4a.40.2"'};
+        var vd=document.createElement('video');
+        var parts=found.map(function(k){ if(!test[k]) return k; var c=vd.canPlayType(test[k]); return k+' ← '+(c?'مدعوم في جهازك':'غير مدعوم في جهازك'); });
+        L.push('4) الترميز داخل الملف: '+(parts.length?parts.join('، '):'لم أجده في أول/آخر 512KB')+(hasMoov?'':' (جدول moov في وسط الملف، لا يظهر هنا)'));
+        if(found.some(function(k){return test[k]&&!vd.canPlayType(test[k]);})) good=false;
       }
     }catch(e){
-      badge(2,'bad','انحجب'); say(2,'الطلب انحجب قبل أن يصل ('+(e&&e.message||e)+'). هذا يحصل عادة لما يكون القالب قديمًا (الخادم لا يسمح بطلب من الصفحة المحلية)، أو لا يوجد إنترنت.','#f87171');
+      good=false; L.push('الطلب انحجب قبل أن يصل ('+(e&&e.message||e)+'). غالبًا القالب قديم أو لا يوجد إنترنت.');
     }
+    sayD(L.join('\n'),good?'#4ade80':'#f87171');
   };
 
   // 3) download
