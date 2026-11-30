@@ -76,6 +76,7 @@ video{width:100%;height:100%;background:#000;display:block}
   <input id="hu" placeholder="https://اسم-مضيف-التطبيق/app/uploads/x.mp4" autocapitalize="off" autocomplete="off" spellcheck="false">
   <div class="row"><button class="blue" id="go2">تشغيل من الرابط</button><button class="sec" id="dg2">فحص الرابط</button></div>
   <div class="row"><button class="sec" id="dg3">اختبار كل الأجزاء</button><button class="sec" id="dg4">تقرير التطبيق</button></div>
+  <div class="row"><button class="sec" id="dg5">اختبار سلوك النطاق</button></div>
   <div class="vwrap"><video id="v2" controls playsinline preload="metadata"></video></div>
   <div class="meta" id="m2"></div>
   <div class="msg" id="s2"></div>
@@ -243,6 +244,28 @@ video{width:100%;height:100%;background:#000;display:block}
     try{ var r=await fetch('https://rostrick.invalid/__rtmedia_debug'); var t=await r.text();
       sayD('سجل التطبيق (آخر الأحداث):\n'+t.split('\n').slice(-45).join('\n'),'#9db1a3');
     }catch(e){ sayD('تعذّر قراءة السجل ('+(e&&e.message||e)+'). غالبًا التطبيق مبني بقالب لا يحتوي السجل.','#f87171'); }
+  };
+
+  // اختبار سلوك النطاق: يطلب 1KB من مواضع مختلفة ويقرأ 4KB كحد أقصى ثم يقطع (لا ينزّل الملف كله)
+  $('dg5').onclick=async function(){
+    var u=($('hu').value||'').trim();
+    if(!/^https?:\/\//i.test(u)){ sayD('اكتب الرابط كاملًا أولًا.','#f87171'); return; }
+    var L=['كل طلب: Range بطول 1024 بايت. المتوقع: الحالة 206 والوصول 1024 بايت بالضبط، و«ftyp» عند البداية فقط.'], ok=true;
+    for(var st of [0,1000,32768,20972517,150000000]){
+      var t0=Date.now();
+      try{
+        var r=await fetch(u,{headers:{Range:'bytes='+st+'-'+(st+1023)}});
+        var rd=r.body.getReader(), n=0, first=null;
+        while(n<4096){ var x=await rd.read(); if(x.done)break; if(!first)first=x.value; n+=x.value.length; }
+        try{ await rd.cancel(); }catch(e){}
+        var sig=first&&first.length>=8?String.fromCharCode.apply(null,Array.prototype.slice.call(first,4,8)):'';
+        var good=(r.status===206&&n===1024&&((sig==='ftyp')===(st===0)));
+        if(!good)ok=false;
+        L.push('من '+st+': الحالة '+r.status+'، وصل '+n+(n>=4096?'+':'')+' بايت'+(sig==='ftyp'?'، يبدأ بـ ftyp':'')+' — '+(Date.now()-t0)+' ms — '+(good?'سليم':'غير متوقع'));
+      }catch(e){ ok=false; L.push('من '+st+': فشل ('+(e&&e.message||e)+') — '+(Date.now()-t0)+' ms'); }
+      sayD(L.join('\n')+'\n… جاري الفحص','#fbbf24');
+    }
+    sayD(L.join('\n'),ok?'#4ade80':'#f87171');
   };
 
   // 3) download
