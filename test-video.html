@@ -75,7 +75,7 @@ video{width:100%;height:100%;background:#000;display:block}
   <label for="hu">رابط الملف</label>
   <input id="hu" placeholder="https://اسم-مضيف-التطبيق/app/uploads/x.mp4" autocapitalize="off" autocomplete="off" spellcheck="false">
   <div class="row"><button class="blue" id="go2">تشغيل من الرابط</button><button class="sec" id="dg2">فحص الرابط</button></div>
-  <div class="row"><button class="sec" id="dg3">اختبار كل الأجزاء</button></div>
+  <div class="row"><button class="sec" id="dg3">اختبار كل الأجزاء</button><button class="sec" id="dg4">تقرير التطبيق</button></div>
   <div class="vwrap"><video id="v2" controls playsinline preload="metadata"></video></div>
   <div class="meta" id="m2"></div>
   <div class="msg" id="s2"></div>
@@ -213,6 +213,14 @@ video{width:100%;height:100%;background:#000;display:block}
     try{ var mr=await fetch(u+'.parts.json'); if(!mr.ok) throw new Error('HTTP '+mr.status); man=await mr.json(); }
     catch(e){ sayD('تعذّر قراءة ملف التقسيم ('+(e&&e.message||e)+'). الملف غير مقسّم أو الخادم لا يسمح بقراءته.','#f87171'); return; }
     var L=['الأجزاء: '+man.parts.length+' — الحجم الكلي '+(man.total/1048576).toFixed(1)+' MB'], bad=0, off=0;
+    // اختبار الخادم مباشرة (بدون لصق التطبيق): هل يحترم Range على ملف الجزء؟
+    try{
+      var pu=u+'.rtp1', k;
+      for(k of ['bytes=0-1023','bytes=1000-2023']){
+        var t1=Date.now(), rr=await fetch(pu,{headers:{Range:k}}); var bb=new Uint8Array(await rr.arrayBuffer());
+        var want=1024; L.push('الخادم مباشرة '+k+': الحالة '+rr.status+'، وصل '+bb.length+' بايت (المطلوب '+want+') — '+(Date.now()-t1)+' ms'+(bb.length===want?'':'  ⚠'));
+      }
+    }catch(e){ L.push('الخادم مباشرة: تعذّر ('+(e&&e.message||e)+')'); }
     for(var i=0;i<man.parts.length;i++){
       var sz=man.parts[i].s, a=off+Math.min(1000,sz-1), b=Math.min(off+sz-1,a+1023), t0=Date.now(), res;
       try{
@@ -227,6 +235,14 @@ video{width:100%;height:100%;background:#000;display:block}
     }
     L.push(bad?('النتيجة: '+bad+' جزء فيه مشكلة'):'النتيجة: كل الأجزاء تُقرأ سليمة');
     sayD(L.join('\n'),bad?'#f87171':'#4ade80');
+  };
+
+  // تقرير سجل التطبيق الداخلي لبث الفيديو المقسّم
+  $('dg4').onclick=async function(){
+    sayD('جاري قراءة سجل التطبيق…','#fbbf24');
+    try{ var r=await fetch('https://rostrick.invalid/__rtmedia_debug'); var t=await r.text();
+      sayD('سجل التطبيق (آخر الأحداث):\n'+t.split('\n').slice(-45).join('\n'),'#9db1a3');
+    }catch(e){ sayD('تعذّر قراءة السجل ('+(e&&e.message||e)+'). غالبًا التطبيق مبني بقالب لا يحتوي السجل.','#f87171'); }
   };
 
   // 3) download
