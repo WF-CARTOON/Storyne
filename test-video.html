@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>طرق تشغيل الفيديو في RosTrick</title>
+<title>طرق تشغيل الفيديو والصوت في RosTrick</title>
 <style>
 :root{--bg:#0f1512;--card:#17201b;--bd:#2a3a30;--t:#eef5f0;--m:#9db1a3;--g:#4ade80;--r:#f87171;--w:#fbbf24;--b:#58a6ff}
 *{box-sizing:border-box}
@@ -37,11 +37,14 @@ video{width:100%;height:100%;background:#000;display:block}
 #dlbar u{display:block;height:100%;width:0;background:var(--b);border-radius:10px;transition:width .25s}
 .warn{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.4);color:var(--w);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7;margin-bottom:14px;display:none}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.player{margin-top:12px;background:#0c120f;border:1px solid var(--bd);border-radius:14px;padding:12px}
+audio{width:100%;display:block;direction:ltr}
+.sep{border-top:1px dashed var(--bd);padding-top:8px}
 </style>
 </head>
 <body>
-<h1>طرق تشغيل الفيديو في RosTrick</h1>
-<p class="sub">نفس الملف يُشغَّل بثلاث طرق: من مجلد التطبيق (filesDir)، أو من رابط http مباشر، أو بتنزيله أولًا بزر. اكتب اسم الملف ومساره وجرّب كل طريقة.</p>
+<h1>طرق تشغيل الفيديو والصوت في RosTrick</h1>
+<p class="sub">نفس الملف يُشغَّل بثلاث طرق: من مجلد التطبيق (filesDir)، أو من رابط http مباشر، أو بتنزيله أولًا بزر. اكتب اسم الملف ومساره وجرّب كل طريقة. وفي الأسفل بطاقة مستقلة لاختبار رابط صوت.</p>
 <div class="warn" id="warn"></div>
 
 <div class="card">
@@ -97,6 +100,207 @@ video{width:100%;height:100%;background:#000;display:block}
   <div class="meta" id="m3"></div>
 </div>
 
+<!-- 4) audio -->
+<div class="card" id="c4">
+  <div class="top">
+    <h2><svg viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>4) رابط صوت (مقسّم أو عادي)</h2>
+    <span class="badge idle" id="ab">لم يبدأ</span>
+  </div>
+  <p>الصق رابط ملف صوت كاملًا بامتداده مثل <code dir="ltr">.mp3</code> أو <code dir="ltr">.m4a</code> دون <code dir="ltr">.parts.json</code> في آخره. يُلصق التطبيق الأجزاء أثناء البث من أي مضيف، فتسمع الصوت دون تنزيل الملف كله.</p>
+  <label for="au">رابط الصوت</label>
+  <input id="au" placeholder="https://اسم-المضيف/app/uploads/song.mp3" autocapitalize="off" autocomplete="off" spellcheck="false">
+  <div class="row"><button class="blue" id="ago">تشغيل من الرابط</button><button class="sec" id="astop">إيقاف</button></div>
+  <div class="row"><button class="sec" id="adg1">فحص الرابط</button><button class="sec" id="adg2">اختبار كل الأجزاء</button></div>
+  <div class="row"><button class="sec" id="adg3">اختبار التقديم</button><button class="sec" id="adg4">تقرير التطبيق</button></div>
+  <div class="player"><audio id="aa" controls preload="metadata"></audio></div>
+  <div class="meta" id="am"></div>
+  <div class="msg" id="as"></div>
+  <div class="msg sep" id="ad"></div>
+</div>
+
+<script>
+(function(){
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var a=$('aa');
+  var ERR={1:'تم إيقاف التحميل',2:'خطأ في الشبكة أو القراءة',3:'تعذّر فك ترميز الصوت',4:'الملف غير موجود أو الصيغة غير مدعومة'};
+  var MIME={mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4',aac:'audio/aac',flac:'audio/flac',ogg:'audio/ogg',oga:'audio/ogg',opus:'audio/ogg; codecs="opus"',weba:'audio/webm',webm:'audio/webm',mp4:'audio/mp4','3gp':'audio/3gpp'};
+  function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){} return null; }
+  function badge(cls,txt){ var b=$('ab'); b.className='badge '+cls; b.textContent=txt; }
+  function say(t,c){ var s=$('as'); s.textContent=t||''; s.style.color=c||''; }
+  function sayD(t,c){ var d=$('ad'); d.textContent=t||''; d.style.color=c||''; }
+  function url(){ return ($('au').value||'').trim(); }
+  function ext(u){ var m=/\.([a-z0-9]+)(?:[?#]|$)/i.exec(u.split('?')[0].replace(/\.parts\.json$/i,'')); return m?m[1].toLowerCase():''; }
+  function fmtT(s){ if(!isFinite(s))return '؟'; s=Math.round(s); var m=Math.floor(s/60), r=s%60; return m+':'+(r<10?'0':'')+r; }
+  function ascii(u8,n){ var o='',i; n=Math.min(n||u8.length,u8.length); for(i=0;i<n;i++){ var c=u8[i]; o+=(c>=32&&c<127)?String.fromCharCode(c):'.'; } return o; }
+  // اسم الملف لو لصق المستخدم رابط التقسيم بالخطأ نحذف اللاحقة تلقائيًا
+  function cleanInput(){
+    var u=url();
+    if(/\.parts\.json(\?|#|$)/i.test(u)){ u=u.replace(/\.parts\.json/i,''); $('au').value=u; sayD('كان الرابط ينتهي بـ .parts.json وهو ملف التقسيم وليس الصوت، فحذفتها لك.','#fbbf24'); }
+    return u;
+  }
+  function valid(u){ if(!/^https?:\/\//i.test(u)){ badge('bad','رابط ناقص'); say('اكتب الرابط كاملًا يبدأ بـ https://','#f87171'); return false; } return true; }
+
+  // تعريف الصيغة من أول بايتات الملف
+  function sniff(b){
+    if(b.length<12) return null;
+    var s4=ascii(b,4), s8=ascii(b.subarray(4),4);
+    if(ascii(b,3)==='ID3') return {k:'mp3',n:'MP3 (ID3)',mime:'audio/mpeg'};
+    if(b[0]===0xFF&&(b[1]&0xE0)===0xE0){ var layer=(b[1]>>1)&3; if(layer===0){ return {k:'aac',n:'AAC (ADTS)',mime:'audio/aac'}; } return {k:'mp3',n:'MP3 (إطار مباشر)',mime:'audio/mpeg'}; }
+    if(s4==='fLaC') return {k:'flac',n:'FLAC',mime:'audio/flac'};
+    if(s4==='OggS') return {k:'ogg',n:'Ogg',mime:'audio/ogg'};
+    if(s4==='RIFF'&&ascii(b.subarray(8),4)==='WAVE') return {k:'wav',n:'WAV',mime:'audio/wav'};
+    if(s8==='ftyp') return {k:'m4a',n:'MP4/M4A ('+ascii(b.subarray(8),4)+')',mime:'audio/mp4'};
+    if(b[0]===0x1A&&b[1]===0x45&&b[2]===0xDF&&b[3]===0xA3) return {k:'webm',n:'Matroska/WebM',mime:'audio/webm'};
+    return null;
+  }
+
+  // ===== تشغيل =====
+  var poll=null, tmo=null, session=0;
+  function stopAll(){ session++; clearInterval(poll); clearTimeout(tmo); try{ a.pause(); }catch(e){} a.removeAttribute('src'); a.load(); }
+  $('astop').onclick=function(){ stopAll(); badge('idle','متوقف'); say(''); };
+  $('ago').onclick=function(){
+    var u=cleanInput(); if(!valid(u)) return;
+    store('rt_audio_url',u);
+    stopAll(); var my=session;
+    badge('wait','جاري التحميل…'); say(''); $('am').textContent=u;
+    var t0=Date.now(), started=false;
+    function live(){
+      var b=''; try{ if(a.buffered.length) b=' — محمَّل حتى '+fmtT(a.buffered.end(a.buffered.length-1)); }catch(e){}
+      var ns=['فارغ','خامل','يحمّل','لا مصدر'][a.networkState]||a.networkState;
+      var pos=started?(' — الموضع '+fmtT(a.currentTime)+' من '+fmtT(a.duration)):'';
+      say('⏳ '+Math.round((Date.now()-t0)/1000)+' ث — حالة الشبكة: '+ns+' — الجاهزية: '+a.readyState+'/4'+b+pos);
+    }
+    poll=setInterval(live,1000);
+    tmo=setTimeout(function(){ if(my!==session||started)return; clearInterval(poll); badge('bad','فشل'); say('انتهت المهلة (8 دقائق) دون أن يبدأ الصوت','#f87171'); },480000);
+    a.onloadedmetadata=function(){
+      if(my!==session)return; started=true; clearTimeout(tmo);
+      badge('ok','اشتغل');
+      say('المدة '+(isFinite(a.duration)?fmtT(a.duration)+' ('+a.duration.toFixed(1)+' ث)':'غير معروفة')+'. إن لم يبدأ الصوت تلقائيًا اضغط تشغيل في المشغّل.','#4ade80');
+      var p=a.play(); if(p&&p.catch)p.catch(function(){});
+    };
+    a.onplaying=function(){ if(my!==session)return; clearInterval(poll); badge('ok','يعمل الآن'); poll=setInterval(function(){ if(my!==session)return; var b=''; try{ if(a.buffered.length) b=' — محمَّل حتى '+fmtT(a.buffered.end(a.buffered.length-1)); }catch(e){} say('يعمل — الموضع '+fmtT(a.currentTime)+' من '+fmtT(a.duration)+b,'#4ade80'); },1000); };
+    a.onwaiting=function(){ if(my!==session||!started)return; badge('wait','ينتظر البيانات…'); };
+    a.onended=function(){ if(my!==session)return; clearInterval(poll); badge('ok','انتهى'); say('وصل إلى نهاية الصوت بنجاح.','#4ade80'); };
+    a.onerror=function(){
+      if(my!==session)return; clearInterval(poll); clearTimeout(tmo);
+      var c=(a.error&&a.error.code)||4;
+      badge('bad','فشل');
+      say((ERR[c]||'فشل التشغيل')+' (رمز '+c+(a.error&&a.error.message?': '+a.error.message:'')+')\nاضغط «فحص الرابط» لمعرفة السبب.','#f87171');
+    };
+    a.src=u; a.load();
+  };
+
+  // ===== فحص الرابط =====
+  async function getRange(u,rg){ var r=await fetch(u,{headers:{Range:rg}}); return {r:r,b:new Uint8Array(await r.arrayBuffer())}; }
+  $('adg1').onclick=async function(){
+    var u=cleanInput(); if(!valid(u)) return;
+    sayD('جاري الفحص…','#fbbf24');
+    var L=[], good=true, e=ext(u);
+    try{
+      var h=await getRange(u,'bytes=0-65535');
+      var cr=h.r.headers.get('content-range')||'', ct=h.r.headers.get('content-type')||'';
+      L.push('1) الحالة '+h.r.status+' — النوع '+(ct||'؟')+(cr?' — '+cr:''));
+      var sn=(h.r.status===206||h.r.status===200)?sniff(h.b):null;
+      if(!sn){
+        good=false;
+        L.push(h.r.status===404?'الخادم يقول غير موجود ولم يتم لصق الأجزاء (قالب قديم أو لا يوجد ملف مقسّم بهذا الاسم).':'الرد ليس ملف صوت معروف (غالبًا صفحة HTML أو JSON). بدايته: '+ascii(h.b,40));
+      }else{
+        var m=/\/(\d+)$/.exec(cr); var total=m?+m[1]:0;
+        L.push('2) الصيغة من أول بايتات الملف: '+sn.n+(total?'، الحجم الكلي '+(total/1048576).toFixed(2)+' MB':''));
+        var au=document.createElement('audio');
+        var cp=au.canPlayType(sn.mime);
+        L.push('3) '+(cp?'جهازك يدعم تشغيل هذه الصيغة':'جهازك لا يدعم تشغيل هذه الصيغة')+' ('+sn.mime+')');
+        if(!cp) good=false;
+        if(e && MIME[e] && sn.k!==e && !(e==='mp4'&&sn.k==='m4a') && !(e==='opus'&&sn.k==='ogg') && !(e==='oga'&&sn.k==='ogg') && !(e==='weba'&&sn.k==='webm')){
+          L.push('تنبيه: امتداد الرابط ('+e+') لا يطابق الصيغة الفعلية ('+sn.k+'). التطبيق يحدد نوع المحتوى من الامتداد، فالأفضل أن يتطابقا.');
+        }
+        if(!MIME[e]){ L.push('تنبيه: امتداد الرابط ('+(e||'بدون')+') ليس من امتدادات الصوت التي يتعرف عليها التطبيق للبث: mp3 wav m4a aac flac ogg oga opus weba.'); good=false; }
+        try{
+          var mr=await fetch(u+'.parts.json');
+          if(mr.ok){ var mj=await mr.json(); L.push('4) الملف مقسّم إلى '+(mj.parts?mj.parts.length:'؟')+' من الأجزاء ويُلصق أثناء التشغيل'); }
+          else L.push('4) لا يوجد ملف تقسيم بجانبه (الملف غير مقسّم، أو الخادم لا يسمح بقراءته من الصفحة)');
+        }catch(x){ L.push('4) تعذّر قراءة ملف التقسيم من الصفحة (لا يعني بالضرورة أنه غير موجود)'); }
+        // آخر الملف: هل الطرف الأخير يُقرأ؟
+        try{
+          var tl=await getRange(u,'bytes=-1024');
+          L.push('5) آخر الملف: الحالة '+tl.r.status+'، وصل '+tl.b.length+' بايت'+((tl.r.status===206&&tl.b.length===1024)?' (سليم)':'  ⚠'));
+          if(!(tl.r.status===206&&tl.b.length===1024)) good=false;
+        }catch(x){ L.push('5) تعذّر قراءة آخر الملف ('+(x&&x.message||x)+')'); good=false; }
+      }
+    }catch(x){
+      good=false; L.push('الطلب انحجب قبل أن يصل ('+(x&&x.message||x)+'). غالبًا القالب قديم أو لا يوجد إنترنت.');
+    }
+    sayD(L.join('\n'),good?'#4ade80':'#f87171');
+  };
+
+  // ===== اختبار كل الأجزاء =====
+  $('adg2').onclick=async function(){
+    var u=cleanInput(); if(!valid(u)) return;
+    sayD('جاري قراءة ملف التقسيم…','#fbbf24');
+    var man;
+    try{ var mr=await fetch(u+'.parts.json'); if(!mr.ok) throw new Error('HTTP '+mr.status); man=await mr.json(); }
+    catch(x){ sayD('تعذّر قراءة ملف التقسيم ('+(x&&x.message||x)+'). الملف غير مقسّم أو الخادم لا يسمح بقراءته.','#f87171'); return; }
+    var L=['عدد الأجزاء: '+man.parts.length+' — الحجم الكلي '+(man.total/1048576).toFixed(2)+' MB'], bad=0, off=0;
+    for(var i=0;i<man.parts.length;i++){
+      var sz=man.parts[i].s, st=off+Math.min(1000,sz-1), en=Math.min(off+sz-1,st+1023), t0=Date.now(), res;
+      try{
+        var r=await fetch(u,{headers:{Range:'bytes='+st+'-'+en}}); var u8=new Uint8Array(await r.arrayBuffer());
+        var okp=(r.status===206&&u8.length===en-st+1);
+        res=okp?'سليم':'خلل (الحالة '+r.status+'، وصل '+u8.length+' من '+(en-st+1)+' بايت)';
+        if(!okp)bad++;
+      }catch(x){ res='فشل ('+(x&&x.message||x)+')'; bad++; }
+      L.push('جزء '+(i+1)+': '+res+' — '+(Date.now()-t0)+' ms');
+      sayD(L.join('\n')+'\n… جاري الفحص','#fbbf24');
+      off+=sz;
+    }
+    L.push(bad?('النتيجة: '+bad+' جزء فيه مشكلة'):'النتيجة: كل الأجزاء تُقرأ سليمة');
+    sayD(L.join('\n'),bad?'#f87171':'#4ade80');
+  };
+
+  // ===== اختبار التقديم =====
+  // يقفز إلى منتصف الصوت ثم إلى 90% ثم يرجع إلى 10% ويتأكد أن الصوت يكمل التشغيل في كل موضع
+  $('adg3').onclick=async function(){
+    if(!a.src||!isFinite(a.duration)||!a.duration){ sayD('شغّل الرابط أولًا بزر «تشغيل من الرابط» وانتظر ظهور المدة، ثم اضغط هذا الزر.','#fbbf24'); return; }
+    var dur=a.duration, L=['المدة '+fmtT(dur)+'. أقفز إلى مواضع مختلفة وأتأكد أن الصوت يتقدّم فعلًا:'], ok=true;
+    function waitSeek(target){
+      return new Promise(function(res){
+        var done=false, tt;
+        function fin(v){ if(done)return; done=true; clearTimeout(tt); a.removeEventListener('seeked',onS); res(v); }
+        function onS(){ var p0=a.currentTime, w0=Date.now(); var iv=setInterval(function(){
+          if(a.currentTime>p0+0.8){ clearInterval(iv); fin({ok:true,ms:Date.now()-w0}); }
+          else if(Date.now()-w0>60000){ clearInterval(iv); fin({ok:false,why:'بعد القفز لم يتقدّم الصوت خلال 60 ثانية'}); }
+        },300); }
+        a.addEventListener('seeked',onS);
+        tt=setTimeout(function(){ fin({ok:false,why:'لم يكتمل القفز خلال 8 دقائق'}); },480000);
+        a.currentTime=target; var p=a.play(); if(p&&p.catch)p.catch(function(){});
+      });
+    }
+    for(var f of [0.5,0.9,0.1]){
+      var tgt=dur*f, t0=Date.now();
+      sayD(L.join('\n')+'\n… القفز إلى '+fmtT(tgt),'#fbbf24');
+      var r=await waitSeek(tgt);
+      if(r.ok) L.push('إلى '+fmtT(tgt)+' ('+Math.round(f*100)+'%): سليم — بدأ بعد '+Math.round((Date.now()-t0)/1000)+' ث');
+      else { ok=false; L.push('إلى '+fmtT(tgt)+' ('+Math.round(f*100)+'%): '+r.why); break; }
+    }
+    a.pause();
+    L.push(ok?'النتيجة: التقديم والرجوع يشتغلان':'النتيجة: التقديم فيه مشكلة');
+    sayD(L.join('\n'),ok?'#4ade80':'#f87171');
+  };
+
+  // ===== تقرير التطبيق =====
+  $('adg4').onclick=async function(){
+    sayD('جاري قراءة سجل التطبيق…','#fbbf24');
+    try{ var r=await fetch('https://rostrick.invalid/__rtmedia_debug'); var t=await r.text();
+      sayD('سجل التطبيق (آخر الأحداث):\n'+t.split('\n').slice(-45).join('\n'),'#9db1a3');
+    }catch(x){ sayD('تعذّر قراءة السجل ('+(x&&x.message||x)+'). غالبًا التطبيق مبني بقالب لا يحتوي السجل.','#f87171'); }
+  };
+
+  var saved=store('rt_audio_url'); if(saved) $('au').value=saved;
+  $('au').addEventListener('keydown',function(e){ if(e.key==='Enter') $('ago').click(); });
+})();
+})();
+</script>
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
