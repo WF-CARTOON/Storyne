@@ -75,6 +75,7 @@ video{width:100%;height:100%;background:#000;display:block}
   <label for="hu">رابط الملف</label>
   <input id="hu" placeholder="https://اسم-مضيف-التطبيق/app/uploads/x.mp4" autocapitalize="off" autocomplete="off" spellcheck="false">
   <div class="row"><button class="blue" id="go2">تشغيل من الرابط</button><button class="sec" id="dg2">فحص الرابط</button></div>
+  <div class="row"><button class="sec" id="dg3">اختبار كل الأجزاء</button></div>
   <div class="vwrap"><video id="v2" controls playsinline preload="metadata"></video></div>
   <div class="meta" id="m2"></div>
   <div class="msg" id="s2"></div>
@@ -111,9 +112,14 @@ video{width:100%;height:100%;background:#000;display:block}
   function play(n,url){
     var v=$('v'+n);
     badge(n,'wait','جاري التحميل…'); say(n,''); $('m'+n).textContent=url;
+    var t0=Date.now(), poll=setInterval(function(){
+      var b=''; try{ if(v.buffered.length) b=' — محمَّل حتى '+v.buffered.end(v.buffered.length-1).toFixed(1)+' ث'; }catch(e){}
+      var ns=['فارغ','خامل','يحمّل','لا مصدر'][v.networkState]||v.networkState;
+      say(n,'⏳ '+Math.round((Date.now()-t0)/1000)+' ث — حالة الشبكة: '+ns+' — الجاهزية: '+v.readyState+'/4'+b);
+    },1000);
     return new Promise(function(res){
       var done=false, to;
-      function fin(r){ if(done)return; done=true; clearTimeout(to); v.onloadedmetadata=v.onerror=null; res(r); }
+      function fin(r){ if(done)return; done=true; clearTimeout(to); clearInterval(poll); v.onloadedmetadata=v.onerror=null; res(r); }
       to=setTimeout(function(){ fin({ok:false,why:'انتهت المهلة (8 دقائق) دون أن يبدأ الفيديو'}); },480000);
       v.onloadedmetadata=function(){ fin({ok:true,dur:v.duration,w:v.videoWidth,h:v.videoHeight}); };
       v.onerror=function(){ var c=(v.error&&v.error.code)||4; fin({ok:false,why:(ERR[c]||'فشل التشغيل')+' (رمز '+c+(v.error&&v.error.message?': '+v.error.message:'')+')'}); };
@@ -196,6 +202,31 @@ video{width:100%;height:100%;background:#000;display:block}
       good=false; L.push('الطلب انحجب قبل أن يصل ('+(e&&e.message||e)+'). غالبًا القالب قديم أو لا يوجد إنترنت.');
     }
     sayD(L.join('\n'),good?'#4ade80':'#f87171');
+  };
+
+  // اختبار كل الأجزاء: يطلب 1KB من بداية كل جزء (من خلال التطبيق) ويقيس الزمن
+  $('dg3').onclick=async function(){
+    var u=($('hu').value||'').trim();
+    if(!/^https?:\/\//i.test(u)){ sayD('اكتب الرابط كاملًا أولًا.','#f87171'); return; }
+    sayD('جاري قراءة ملف التقسيم…','#fbbf24');
+    var man;
+    try{ var mr=await fetch(u+'.parts.json'); if(!mr.ok) throw new Error('HTTP '+mr.status); man=await mr.json(); }
+    catch(e){ sayD('تعذّر قراءة ملف التقسيم ('+(e&&e.message||e)+'). الملف غير مقسّم أو الخادم لا يسمح بقراءته.','#f87171'); return; }
+    var L=['الأجزاء: '+man.parts.length+' — الحجم الكلي '+(man.total/1048576).toFixed(1)+' MB'], bad=0, off=0;
+    for(var i=0;i<man.parts.length;i++){
+      var sz=man.parts[i].s, a=off+Math.min(1000,sz-1), b=Math.min(off+sz-1,a+1023), t0=Date.now(), res;
+      try{
+        var r=await fetch(u,{headers:{Range:'bytes='+a+'-'+b}}); var u8=new Uint8Array(await r.arrayBuffer());
+        var okp=(r.status===206&&u8.length===b-a+1);
+        res=(okp?'سليم':'خلل (الحالة '+r.status+'، وصل '+u8.length+' من '+(b-a+1)+' بايت)');
+        if(!okp)bad++;
+      }catch(e){ res='فشل ('+(e&&e.message||e)+')'; bad++; }
+      L.push('جزء '+(i+1)+': '+res+' — '+(Date.now()-t0)+' ms');
+      sayD(L.join('\n')+'\n… جاري الفحص','#fbbf24');
+      off+=sz;
+    }
+    L.push(bad?('النتيجة: '+bad+' جزء فيه مشكلة'):'النتيجة: كل الأجزاء تُقرأ سليمة');
+    sayD(L.join('\n'),bad?'#f87171':'#4ade80');
   };
 
   // 3) download
