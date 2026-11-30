@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>طرق تشغيل الفيديو والصوت في RosTrick</title>
+<title>فحص RosTrick الشامل</title>
 <style>
 :root{--bg:#0f1512;--card:#17201b;--bd:#2a3a30;--t:#eef5f0;--m:#9db1a3;--g:#4ade80;--r:#f87171;--w:#fbbf24;--b:#58a6ff}
 *{box-sizing:border-box}
@@ -40,12 +40,45 @@ video{width:100%;height:100%;background:#000;display:block}
 .player{margin-top:12px;background:#0c120f;border:1px solid var(--bd);border-radius:14px;padding:12px}
 audio{width:100%;display:block;direction:ltr}
 .sep{border-top:1px dashed var(--bd);padding-top:8px}
+.b-man{background:rgba(88,166,255,.15);color:var(--b)}
+.cnt{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.cnt span{font-size:12.5px;padding:3px 10px;border-radius:20px;background:#0c120f;border:1px solid var(--bd);color:var(--m)}
+.rw{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:start;padding:8px 0;border-top:1px dashed var(--bd)}
+.rw:first-child{border-top:0}
+.rw .gt{font-size:11.5px;color:var(--m);grid-column:2}
+.rw .tt{font-size:13.5px;line-height:1.6;grid-column:2}
+.rw .dd{font-size:12px;color:var(--m);line-height:1.6;grid-column:2;white-space:pre-line;word-break:break-word}
+.rw .badge{grid-row:1/4;grid-column:1;font-size:12px;padding:3px 10px;min-width:58px;text-align:center}
+.grp{font-size:13px;font-weight:700;margin:14px 0 2px;color:var(--g)}
+pre#rep{direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;font-size:11.5px;background:#0c120f;border:1px solid var(--bd);border-radius:12px;padding:10px;max-height:340px;overflow:auto;color:var(--m)}
+details summary{cursor:pointer;color:var(--m);font-size:13px;margin-top:10px}
+.wvi{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px dashed var(--bd)}
+.wvi:first-child{border-top:0}
+.wvi .wt{font-size:13px;line-height:1.6}
+.wvi .wa{grid-column:1/-1;font-size:11.5px;color:var(--m);direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.wvi button{flex:none;min-width:84px;padding:9px 12px;font-size:14px}
+.wvi [rostrick-wv=blocked]{outline:2px solid var(--r)}
+.wvi [rostrick-wv=warn]{outline:2px solid var(--w)}
+.wvi [rostrick-wv=ok]{outline:2px solid var(--g)}
+.wvc{border-radius:12px;padding:6px;display:inline-block}
+#wvlog{max-height:150px;overflow:auto;direction:ltr;text-align:left}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--b)}
 </style>
 </head>
 <body>
-<h1>طرق تشغيل الفيديو والصوت في RosTrick</h1>
-<p class="sub">نفس الملف يُشغَّل بثلاث طرق: من مجلد التطبيق (filesDir)، أو من رابط http مباشر، أو بتنزيله أولًا بزر. اكتب اسم الملف ومساره وجرّب كل طريقة. وفي الأسفل بطاقة مستقلة لاختبار رابط صوت.</p>
+<h1>فحص RosTrick الشامل</h1>
+<p class="sub">صفحة واحدة تجرّب كل ما أضفناه: بيئة التطبيق والجسور، سمات إصدار WebView (rwebview / lwebview / rviewmsg / lviewmsg والواجهة البرمجية)، قفز الفيديو المحلي (Range)، وطرق تشغيل الفيديو والصوت. ابدأ بزر «شغّل كل الفحوص التلقائية» في الملخّص.</p>
 <div class="warn" id="warn"></div>
+
+<div class="card" id="sum">
+  <div class="top"><h2>ملخّص الفحص</h2><span class="badge idle" id="sumb">لم يبدأ</span></div>
+  <p>يشغّل الفحوص التلقائية (بيئة التطبيق، سمات إصدار WebView، تقديم الفيديو المحلي) ويجمعها هنا مع حالة بطاقات التشغيل اليدوية في الأسفل. ما كُتب عليه «يدوي» يحتاج ضغطة منك.</p>
+  <div class="row"><button id="runall">▶ شغّل كل الفحوص التلقائية</button><button class="sec" id="cprep">نسخ التقرير</button></div>
+  <div class="cnt" id="cnt"></div>
+  <div id="tbl"></div>
+  <details><summary>نص التقرير (للإرسال)</summary><pre id="rep"></pre></details>
+</div>
+
 
 <div class="card">
   <label for="nm">اسم الملف</label>
@@ -53,6 +86,31 @@ audio{width:100%;display:block;direction:ltr}
   <div style="height:10px"></div>
   <label for="fd">مجلد الملف في المستودع</label>
   <input id="fd" value="app/uploads/" autocapitalize="off" autocomplete="off" spellcheck="false">
+</div>
+
+<div class="card" id="cenv">
+  <div class="top"><h2>0) بيئة التطبيق والجسور</h2><span class="badge idle" id="envb">لم يبدأ</span></div>
+  <p>هل الصفحة داخل تطبيق RosTrick؟ وهل الجسور الأصلية (<code>RosTrickPages</code> و<code>RosTrickWvVerBridge</code> و<code>RosTrickWebViewVersion</code>) موجودة؟ وما إصدار Chromium وما الصيغ التي يدعمها جهازك؟</p>
+  <div class="row"><button class="sec" id="envgo">أعد فحص البيئة</button></div>
+  <div class="meta" id="envm"></div>
+</div>
+
+<div class="card" id="cwv">
+  <div class="top"><h2>1) سمات إصدار WebView</h2><span class="badge idle" id="wvb">لم يبدأ</span></div>
+  <p>الأزرار تُولَّد حسب إصدار Chromium عندك (<b id="wvv">؟</b>) لتتوقع النتيجة بدقة. الإطار حول كل زر هو السمة <code>rostrick-wv</code> التي يضيفها التطبيق: أحمر = محجوب، أصفر = تنبيه، أخضر = مسموح. الحالات تُفحص تلقائيًا، أما النقر فاضغط الأزرار بنفسك وسيُحكَم على كل ضغطة (الحجب يفتح حوارًا أصليًا، فاختر منه ما تشاء).</p>
+  <div class="row"><button class="sec" id="wvgo">أعد فحص الحالات</button></div>
+  <div id="wvlist"></div>
+  <div class="msg" id="wvs"></div>
+  <details><summary>سجل أحداث <code>rtwebview</code></summary><div class="meta" id="wvlog"></div></details>
+</div>
+
+<div class="card" id="cseek">
+  <div class="top"><h2>2) تقديم الفيديو المحلي (Range / Seek)</h2><span class="badge idle" id="skb">لم يبدأ</span></div>
+  <p>يستخدم الملف المكتوب في الأعلى (اسمه ومجلده). يفحص أن الخادم المحلي يردّ على طلبات <code>Range</code> بـ 206، ثم يقفز في الفيديو إلى 50% و90% و10% ويتأكد أن التشغيل يستمر بعد كل قفزة. يحتاج أن يكون الملف موجودًا (منزَّلًا أو يُبثّ من الخادم) وقد يأخذ دقيقة.</p>
+  <div class="row"><button id="skgo">▶ افحص التقديم</button><button class="red" id="skstop">إيقاف</button></div>
+  <div class="vwrap"><video id="vs" controls playsinline muted preload="metadata"></video></div>
+  <div class="meta" id="skm"></div>
+  <div class="msg" id="sks"></div>
 </div>
 
 <!-- 1) filesDir -->
@@ -505,8 +563,264 @@ audio{width:100%;display:block;direction:ltr}
     w.textContent='الصفحة مفتوحة من '+location.protocol+' وليست من file://، فطريقة (1) و(3) تحتاج فتحها من مجلد الصفحات داخل التطبيق. طريقة (2) تشتغل من أي مكان.';
   }
   $('nm').addEventListener('keydown',function(e){ if(e.key==='Enter') run1(); });
-  run1();
 })();
 </script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  function waitFor(fn,ms){return new Promise(function(res){var t0=Date.now();(function tick(){var ok=false;try{ok=!!fn()}catch(e){}if(ok)return res(true);if(Date.now()-t0>ms)return res(false);setTimeout(tick,50)})()})}
+  function chromeMajor(){var m=/Chrome\/(\d+)/.exec(navigator.userAgent||'');return m?+m[1]:0}
+  function appVer(){var A=window.RosTrickWebViewVersion;return(A&&A.version)?(+A.version||0):0}
+  function bridgeMajor(){try{var B=window.RosTrickWvVerBridge;return B?(parseInt(B.major(),10)||0):0}catch(e){return 0}}
+  function VER(){return bridgeMajor()||appVer()||chromeMajor()||0}
+  function BASE(){return VER()||100}
+
+  // ===== سجل النتائج =====
+  var R=[],rq=0,LAB={pass:'ناجح',fail:'فشل',warn:'تحذير',info:'معلومة',man:'يدوي'},CLS={pass:'ok',fail:'bad',warn:'wait',info:'idle',man:'b-man'};
+  function set(k,g,t,s,d){var f=null;for(var i=0;i<R.length;i++)if(R[i].k===k){f=R[i];break}
+    if(f){f.g=g;f.t=t;f.s=s;f.d=d||''}else R.push({k:k,g:g,t:t,s:s,d:d||''});render()}
+  var MAN=[['b1','فيديو من مجلد التطبيق (filesDir)'],['b2','فيديو من رابط http'],['b3','فيديو بتنزيله أولًا'],['ab','صوت من رابط']];
+  function manualRows(){return MAN.map(function(m){var b=$(m[0]);if(!b)return null;var c=b.className,s='man';
+    if(/\bok\b/.test(c))s='pass';else if(/\bbad\b/.test(c))s='fail';else if(/\bwait\b/.test(c))s='warn';
+    return {k:'man-'+m[0],g:'تشغيل الوسائط (يدوي)',t:m[1],s:s,d:s==='man'?'لم يُجرَّب بعد — اضغط «تشغيل» في بطاقته':b.textContent}}).filter(Boolean)}
+  function allRows(){return R.concat(manualRows())}
+  function render(){if(rq)return;rq=1;(window.requestAnimationFrame||setTimeout)(function(){rq=0;paint()})}
+  function paint(){
+    var rows=allRows(),c={pass:0,fail:0,warn:0,info:0,man:0};rows.forEach(function(r){c[r.s]++});
+    var cn=$('cnt');cn.textContent='';[['pass','ناجح'],['fail','فشل'],['warn','تحذير'],['man','يدوي/لم يُجرَّب'],['info','معلومات']].forEach(function(x){var s=document.createElement('span');s.textContent=x[1]+': '+c[x[0]];if(x[0]==='fail'&&c.fail)s.style.color='var(--r)';if(x[0]==='pass'&&c.pass)s.style.color='var(--g)';cn.appendChild(s)});
+    var sb=$('sumb');
+    if(!R.length){sb.className='badge idle';sb.textContent='لم يبدأ'}
+    else if(c.fail){sb.className='badge bad';sb.textContent='فيه فشل ('+c.fail+')'}
+    else if(c.warn){sb.className='badge wait';sb.textContent='نجح مع تحذيرات'}
+    else{sb.className='badge ok';sb.textContent=c.man?'ناجح (ينقصه اختبارات يدوية)':'ناجح كله'}
+    var t=$('tbl');t.textContent='';var last='';
+    rows.forEach(function(r){
+      if(r.g!==last){last=r.g;var g=document.createElement('div');g.className='grp';g.textContent=r.g;t.appendChild(g)}
+      var w=document.createElement('div');w.className='rw';
+      var b=document.createElement('span');b.className='badge '+CLS[r.s];b.textContent=LAB[r.s];
+      var tt=document.createElement('div');tt.className='tt';tt.textContent=r.t;w.appendChild(b);w.appendChild(tt);
+      if(r.d){var d=document.createElement('div');d.className='dd';d.textContent=r.d;w.appendChild(d)}
+      t.appendChild(w)});
+    $('rep').textContent=reportText(rows,c);
+  }
+  function reportText(rows,c){
+    var L=['RosTrick — تقرير الفحص الشامل',new Date().toISOString(),'UA: '+navigator.userAgent,'Chromium: '+(chromeMajor()||'?')+' | version(bridge/API): '+(appVer()||'?'),
+      'ناجح '+c.pass+' | فشل '+c.fail+' | تحذير '+c.warn+' | يدوي '+c.man,''];
+    var last='';rows.forEach(function(r){if(r.g!==last){last=r.g;L.push('## '+r.g)}L.push('['+({pass:'PASS',fail:'FAIL',warn:'WARN',info:'INFO',man:'TODO'})[r.s]+'] '+r.t+(r.d?' — '+String(r.d).replace(/\n+/g,' | '):''))});
+    return L.join('\n')}
+  MAN.forEach(function(m){var b=$(m[0]);if(b)try{new MutationObserver(render).observe(b,{attributes:true,childList:true,characterData:true,subtree:true})}catch(e){}});
+  $('cprep').onclick=function(){
+    var txt=$('rep').textContent||reportText(allRows(),{pass:0,fail:0,warn:0,man:0}),btn=this;
+    function done(ok){btn.textContent=ok?'تم النسخ ✓':'انسخه من «نص التقرير»';if(!ok)$('rep').parentNode.open=true;setTimeout(function(){btn.textContent='نسخ التقرير'},2500)}
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){done(true)},function(){fb()});return}}catch(e){}
+    fb();
+    function fb(){try{var ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');document.body.removeChild(ta);done(ok)}catch(e){done(false)}}
+  };
+
+  // ===== 0) البيئة =====
+  function badge(id,cls,txt){var b=$(id);b.className='badge '+cls;b.textContent=txt}
+  function runEnv(){
+    var G='0) البيئة والجسور',lines=[],ua=navigator.userAgent||'',cm=chromeMajor();
+    var inApp=!!(window.RosTrickPages||window.RosTrickWvVerBridge||window.RosTrickWebViewVersion||/RosTrick/i.test(ua));
+    var keys=[];try{keys=Object.getOwnPropertyNames(window).filter(function(k){return /^rostrick/i.test(k)})}catch(e){}
+    set('env-app',G,'الصفحة داخل تطبيق RosTrick',inApp?'pass':'warn',inApp?'جسور مكتشفة: '+(keys.join('، ')||'—'):'لم أجد أي جسر RosTrick. إن فتحتها في متصفح عادي فهذا طبيعي، وإن فتحتها داخل التطبيق فالقالب قديم أو الصفحة تُحمَّل قبل الجسور.');
+    var w=$('warn');if(!inApp){w.style.display='block';w.textContent='تبدو الصفحة مفتوحة خارج تطبيق RosTrick، لذلك ستفشل أو تُتخطّى فحوص الجسور وسمات WebView. افتحها من داخل التطبيق للحصول على نتيجة حقيقية.'}else w.style.display='none';
+    set('env-pages',G,'الجسر RosTrickPages (ملفات التطبيق)',window.RosTrickPages?(typeof window.RosTrickPages.remove==='function'?'pass':'warn'):(inApp?'fail':'warn'),window.RosTrickPages?('الدوال: '+Object.keys(window.RosTrickPages).join('، ')):'غير موجود');
+    var br=window.RosTrickWvVerBridge,brOk=false,brM='';
+    try{if(br){brM=String(br.major());brOk=+brM>0}}catch(e){brM='خطأ: '+(e&&e.message||e)}
+    set('env-bridge',G,'الجسر RosTrickWvVerBridge (إصدار WebView الأصلي)',br?(brOk?'pass':'fail'):(inApp?'fail':'warn'),br?('major() = '+brM+(cm&&brOk&&+brM!==cm?'  — مختلف عن Chrome في UA ('+cm+')':'')):'غير موجود (قالب قديم أو خارج التطبيق)');
+    var A=window.RosTrickWebViewVersion;
+    set('env-api',G,'الواجهة RosTrickWebViewVersion',A?((A.__v===1&&typeof A.atLeast==='function')?'pass':'fail'):(inApp?'fail':'warn'),A?('version = '+A.version+'، __v = '+A.__v):'غير موجودة — سكربت السمات لم يُحقن');
+    set('env-chrome',G,'إصدار Chromium',cm?'info':'warn',cm?('Chromium '+cm+(cm<100?' (قديم نسبيًا)':'')):'تعذّر استخراجه من UA');
+    var am=/Android\s([\d.]+)/.exec(ua),dm=/;\s([^;)]+)\sBuild/.exec(ua);
+    set('env-dev',G,'الجهاز',am?'info':'info',(am?'Android '+am[1]:'ليس Android')+(dm?' — '+dm[1]:'')+' — شاشة '+screen.width+'×'+screen.height+' @'+(window.devicePixelRatio||1)+'x');
+    set('env-origin',G,'عنوان الصفحة',/^(https?|file|content):$/.test(location.protocol)?'info':'warn',location.href.slice(0,160)+(navigator.onLine?' — متصل':' — بدون إنترنت'));
+    var v=document.createElement('video'),a=document.createElement('audio'),cp=function(e,m){var r='';try{r=e.canPlayType(m)}catch(x){}return r||'لا'};
+    var h264=cp(v,'video/mp4; codecs="avc1.42E01E, mp4a.40.2"');
+    set('env-codec',G,'الصيغ المدعومة',h264==='لا'?'fail':'info',
+      ['MP4 H.264+AAC: '+h264,'HEVC: '+cp(v,'video/mp4; codecs="hvc1.1.6.L93.B0"'),'VP9 WebM: '+cp(v,'video/webm; codecs="vp9"'),'AV1: '+cp(v,'video/mp4; codecs="av01.0.05M.08"'),'MP3: '+cp(a,'audio/mpeg'),'AAC: '+cp(a,'audio/aac'),'Opus: '+cp(a,'audio/ogg; codecs="opus"'),'FLAC: '+cp(a,'audio/flac'),'WAV: '+cp(a,'audio/wav')].join('\n'));
+    var ls='لا يعمل';try{localStorage.setItem('__rt','1');localStorage.removeItem('__rt');ls='يعمل'}catch(e){}
+    set('env-store',G,'التخزين المحلي (localStorage)',ls==='يعمل'?'pass':'warn',ls);
+    $('envm').textContent=ua;
+    badge('envb',inApp?'ok':'wait',inApp?'داخل التطبيق':'خارج التطبيق');
+  }
+  $('envgo').onclick=runEnv;
+
+  // ===== 1) سمات WebView =====
+  var wvItems=[],wvBuilt=false,logN=0;
+  function wvDefs(){var V=BASE();return[
+    {t:'rwebview أعلى من إصدارك (حجب إلزامي)',a:{rwebview:V+40,rviewmsg:'رسالة الحجب التجريبية: حدّث WebView'},exp:'blocked',ck:'block'},
+    {t:'rwebview يساوي إصدارك (مسموح)',a:{rwebview:V},exp:'ok',ck:'pass'},
+    {t:'lwebview أعلى من إصدارك (تنبيه مع خيار المتابعة)',a:{lwebview:V+40,lviewmsg:'رسالة التنبيه التجريبية: يُفضّل تحديث WebView'},exp:'warn',ck:'warn'},
+    {t:'lwebview أقل من إصدارك أو يساويه (لا تنبيه)',a:{lwebview:V},exp:'ok',ck:'pass'},
+    {t:'rwebview مُحقَّق مع lwebview أعلى → تنبيه فقط',a:{rwebview:Math.max(1,V-5),lwebview:V+40,lviewmsg:'تنبيه: الحد الموصى به أعلى من إصدارك'},exp:'warn',ck:'warn'},
+    {t:'الاثنان أعلى من إصدارك → الحجب يغلب التنبيه',a:{rwebview:V+40,lwebview:V+80,rviewmsg:'حجب (يغلب)',lviewmsg:'تنبيه'},exp:'blocked',ck:'block'},
+    {t:'قيمة غير صالحة rwebview="abc" → تُتجاهل',a:{rwebview:'abc'},exp:'ok',ck:'pass'},
+    {t:'حاوية عليها rwebview أعلى (الحجب يشمل الأزرار بداخلها)',a:{rwebview:V+40,rviewmsg:'حجب عبر الحاوية'},exp:'blocked',ck:'block',cont:true}]}
+  function buildWv(){
+    var box=$('wvlist');box.textContent='';wvItems=[];$('wvv').textContent=VER()?String(VER()):'غير معروف';
+    wvDefs().forEach(function(d,i){
+      var it={i:i,d:d,hits:0,ev:0,h0:0,e0:0,tapped:false,everEv:false,el:null};
+      var row=document.createElement('div');row.className='wvi';
+      var tt=document.createElement('div');tt.className='wt';tt.textContent=(i+1)+') '+d.t;
+      var el;
+      if(d.cont){el=document.createElement('div');el.className='wvc';var inner=document.createElement('button');inner.className='blue';inner.textContent='زر داخل الحاوية';inner.onclick=function(){it.hits++;upd(it)};el.appendChild(inner)}
+      else{el=document.createElement('button');el.className=d.ck==='block'?'red':(d.ck==='warn'?'sec':'blue');el.textContent='جرّب';el.onclick=function(){it.hits++;upd(it)}}
+      Object.keys(d.a).forEach(function(k){el.setAttribute(k,String(d.a[k]))});el.setAttribute('data-wid',String(i));it.el=el;
+      var at=document.createElement('div');at.className='wa';at.id='wa'+i;
+      row.appendChild(tt);row.appendChild(el);row.appendChild(at);box.appendChild(row);wvItems.push(it);upd(it);
+      set('wvc-'+i,'سمات WebView — النقر (يدوي)',(i+1)+') '+d.t,'man','اضغط الزر في بطاقة السمات');
+    });
+    wvBuilt=true;
+  }
+  function upd(it){var a=$('wa'+it.i);if(!a)return;var st=it.el.getAttribute('rostrick-wv')||'—';
+    var at=Object.keys(it.d.a).map(function(k){return k+'="'+it.d.a[k]+'"'}).join(' ');
+    a.textContent=at+'\nrostrick-wv='+st+'  |  ضغطات نُفّذت: '+it.hits+'  |  أحداث rtwebview: '+it.ev}
+  setInterval(function(){wvItems.forEach(upd)},600);
+  document.addEventListener('rtwebview',function(e){
+    var h=e.target&&e.target.closest?e.target.closest('[data-wid]'):null;var d=e.detail||{};
+    var l=$('wvlog');if(l){logN++;var p=document.createElement('div');p.textContent='#'+logN+' '+(d.state||'?')+' — v'+d.version+' — '+(d.required?'required '+d.required:'recommended '+d.recommended);l.insertBefore(p,l.firstChild)}
+    if(!h)return;var it=wvItems[+h.getAttribute('data-wid')];if(it){it.ev++;it.everEv=true;upd(it)}
+  });
+  document.addEventListener('pointerdown',function(e){
+    var h=e.target&&e.target.closest?e.target.closest('[data-wid]'):null;if(!h)return;
+    var it=wvItems[+h.getAttribute('data-wid')];if(!it)return;
+    it.h0=it.hits;it.e0=it.ev;it.tapped=true;
+    [900,4000,15000].forEach(function(ms){setTimeout(function(){evalTap(it)},ms)});
+  },true);
+  function evalTap(it){
+    var ev=it.ev-it.e0,dh=it.hits-it.h0,k='wvc-'+it.i,G='سمات WebView — النقر (يدوي)',t=(it.i+1)+') '+it.d.t,ck=it.d.ck;
+    if(ck==='block'){
+      if(dh>0)set(k,G,t,'fail','الزر اشتغل رغم أن إصدارك أقل من المطلوب (rwebview) — الحجب لا يعمل');
+      else if(ev>0)set(k,G,t,'pass','حُجب الضغط ولم يُنفَّذ، ووصل الحدث rtwebview (state=blocked)');
+      else set(k,G,t,'fail','لم يُنفَّذ الزر لكن لم يصل حدث rtwebview — السكربت غير مكتمل');
+    }else if(ck==='warn'){
+      if(ev>0)set(k,G,t,'pass','ظهر التنبيه ووصل الحدث (state=warn). '+(dh>0?'اخترت «متابعة» ونُفّذ الزر ✓':'لم يُنفَّذ الزر بعد (إلغاء أو الحوار مفتوح)'));
+      else if(dh>0&&it.everEv)set(k,G,t,'pass','سبق أن تابعتَ على هذا الزر فيمرّ مباشرة (سلوك متوقع)');
+      else if(dh>0)set(k,G,t,'fail','نُفّذ الزر بلا أي تنبيه — lwebview لا يعمل');
+      else set(k,G,t,'warn','لم يحدث شيء بعد الضغط');
+    }else{
+      if(dh>0&&ev===0)set(k,G,t,'pass','نُفّذ الزر مباشرة بلا حوار (المتوقع)');
+      else if(ev>0)set(k,G,t,'fail','ظهر حوار مع أن الإصدار كافٍ');
+      else set(k,G,t,'warn','لم يُنفَّذ الزر بعد الضغط');
+    }
+  }
+  var wvGen=0;
+  async function runWv(){
+    var G='سمات WebView — تلقائي',g=++wvGen,stale=function(){return g!==wvGen};
+    // السكربت والجسر قد يُحقنان بعد تحميل الصفحة بلحظات، فننتظرهما قبل حساب الإصدار
+    await waitFor(function(){return appVer()||window.RosTrickWvVerBridge},2000);if(stale())return;
+    buildWv();
+    var V=VER();
+    if(!V){set('wv-ver',G,'معرفة إصدار WebView','warn','لا يوجد إصدار من الجسر ولا من UA، فلا يمكن حساب الحالات');badge('wvb','bad','فشل');return}
+    var st=function(it){return it.el.getAttribute('rostrick-wv')||''};
+    var inApp=!!(window.RosTrickWvVerBridge||window.RosTrickWebViewVersion||window.RosTrickPages);
+    var inj=await waitFor(function(){return wvItems.some(function(it){return st(it)})},2500);if(stale())return;
+    runEnv();
+    set('wv-inject',G,'السكربت يضيف السمة rostrick-wv للعناصر',inj?'pass':(inApp?'fail':'warn'),inj?'تمت إضافتها':'لا توجد أي سمة rostrick-wv بعد ثانيتين ونصف — السكربت غير محقون (قالب قديم أو الصفحة خارج التطبيق)');
+    var bad=0,F=(inj||inApp)?'fail':'warn';
+    wvItems.forEach(function(it){var got=st(it),ok=(got===it.d.exp);if(!ok)bad++;set('wvs-'+it.i,G,(it.i+1)+') الحالة المتوقعة «'+it.d.exp+'» — '+it.d.t,ok?'pass':F,ok?'rostrick-wv='+got:'المتوقع '+it.d.exp+' والفعلي '+(got||'(لا شيء)'))});
+    // تغيّر الحالة وقت التشغيل
+    var tmp=document.createElement('button');tmp.style.display='none';tmp.setAttribute('rwebview',String(V+40));document.body.appendChild(tmp);
+    var s1=await waitFor(function(){return tmp.getAttribute('rostrick-wv')==='blocked'},1500);if(stale()){tmp.remove();return}
+    tmp.setAttribute('rwebview',String(Math.max(1,V-1)));var s2=await waitFor(function(){return tmp.getAttribute('rostrick-wv')==='ok'},1500);if(stale()){tmp.remove();return}
+    tmp.setAttribute('lwebview',String(V+40));var s3=await waitFor(function(){return tmp.getAttribute('rostrick-wv')==='warn'},1500);
+    tmp.setAttribute('rwebview',String(V+40));var s4=await waitFor(function(){return tmp.getAttribute('rostrick-wv')==='blocked'},1500);
+    tmp.remove();if(stale())return;
+    set('wv-dyn',G,'عنصر يُضاف ثم تتغير سماته وقت التشغيل',(s1&&s2&&s3&&s4)?'pass':F,'محجوب→'+(s1?'✓':'✗')+'  مسموح→'+(s2?'✓':'✗')+'  تنبيه→'+(s3?'✓':'✗')+'  محجوب→'+(s4?'✓':'✗'));
+    // الواجهة
+    var A=window.RosTrickWebViewVersion;
+    if(!A){set('wv-api',G,'الواجهة RosTrickWebViewVersion',F,'غير موجودة')}
+    else{var errs=[];
+      if(A.__v!==1)errs.push('__v='+A.__v);
+      if(A.atLeast(V)!==true)errs.push('atLeast('+V+') يجب true');
+      if(A.atLeast(V+1)!==false)errs.push('atLeast('+(V+1)+') يجب false');
+      if(A.atLeast(1)!==true)errs.push('atLeast(1) يجب true');
+      if(typeof A.openUpdate!=='function')errs.push('openUpdate ليست دالة');
+      set('wv-api',G,'الواجهة atLeast / version / openUpdate',errs.length?'fail':'pass',errs.length?errs.join('، '):'version='+A.version+'، atLeast سليمة');}
+    set('wv-open',G,'فتح صفحة تحديث WebView (openUpdate)','man','لا أفتحها تلقائيًا. اضغط الزر في بطاقة السمات (اضغط الزر الأول) واختر «تحديث» في الحوار لتتأكد أنه يفتح متجر Play.');
+    badge('wvb',(bad||!inj)?(F==='fail'?'bad':'wait'):'ok',(bad||!inj)?(F==='fail'?'فيه فشل':'خارج التطبيق'):'الحالات سليمة');
+    $('wvs').textContent=(bad||!inj)?'':'الحالات التلقائية كلها مطابقة. اضغط الأزرار لتختبر النقر والحوارات.';
+  }
+  $('wvgo').onclick=runWv;
+
+  // ===== 2) تقديم الفيديو المحلي =====
+  var skSession=0;
+  function folder(){var f=($('fd').value||'').trim().replace(/^\/+/,'');if(f&&f.slice(-1)!=='/')f+='/';return f}
+  function relUrl(){return (folder()+($('nm').value||'').trim()).split('/').map(encodeURIComponent).join('/')}
+  function once(el,evs,ms){return new Promise(function(res){var done=false,to,all=evs.concat(['error']);function fin(r){if(done)return;done=true;clearTimeout(to);all.forEach(function(e){el.removeEventListener(e,h)});res(r)}function h(e){fin(e.type)}all.forEach(function(e){el.addEventListener(e,h)});to=setTimeout(function(){fin('timeout')},ms)})}
+  async function readCapped(r,cap){var n=0;if(r.body&&r.body.getReader){var rd=r.body.getReader();for(;;){var x=await rd.read();if(x.done)break;n+=x.value.length;if(n>=cap){try{await rd.cancel()}catch(e){}break}}}else{n=(await r.arrayBuffer()).byteLength}return n}
+  async function probe(rel,rg){var r=await fetch(rel,{headers:{Range:rg},cache:'no-store'});var n=await readCapped(r,8192);return{st:r.status,cr:r.headers.get('content-range')||'',n:n,len:+(r.headers.get('content-length')||-1)}}
+  async function runSeek(){
+    var G='تقديم الفيديو المحلي',my=++skSession,v=$('vs'),rel=relUrl(),dead=function(){return my!==skSession};
+    var keys=['sk-meta','sk-r0','sk-rm','sk-rs','sk-s50','sk-s90','sk-s10'];keys.forEach(function(k){set(k,G,k,'man','لم يبدأ')});
+    function nm(k,t){set(k,G,t,'man','لم يبدأ')}
+    nm('sk-meta','تحميل الفيديو وقراءة المدة');nm('sk-r0','Range من البداية bytes=0-1023');nm('sk-rm','Range من منتصف الملف');nm('sk-rs','Range من آخر الملف bytes=-1024');
+    nm('sk-s50','قفز إلى 50% ثم استمرار التشغيل');nm('sk-s90','قفز إلى 90% ثم استمرار التشغيل');nm('sk-s10','رجوع إلى 10% ثم استمرار التشغيل');
+    badge('skb','wait','جاري الفحص…');$('skm').textContent=rel;$('sks').textContent='';
+    // ---- Range عبر fetch
+    var total=0;
+    try{
+      var p=await probe(rel,'bytes=0-1023');if(dead())return;var m=/\/(\d+)$/.exec(p.cr);total=m?+m[1]:0;
+      set('sk-r0',G,'Range من البداية bytes=0-1023',(p.st===206&&p.n===1024&&total>0)?'pass':(p.st===200?'fail':'warn'),'الحالة '+p.st+' — بايتات '+p.n+(p.cr?' — '+p.cr:'')+(p.st===200?'\nالخادم تجاهل Range وأرسل الملف كله (200) — التقديم لن يعمل جيدًا':''));
+      if(total>4096){
+        var mid=Math.floor(total/2);var q=await probe(rel,'bytes='+mid+'-'+(mid+1023));if(dead())return;
+        var ms=/bytes (\d+)-/.exec(q.cr);set('sk-rm',G,'Range من منتصف الملف bytes='+mid+'-'+(mid+1023),(q.st===206&&q.n===1024&&ms&&+ms[1]===mid)?'pass':'fail','الحالة '+q.st+' — بايتات '+q.n+(q.cr?' — '+q.cr:'')+((ms&&+ms[1]!==mid)?'\nبدأ من مكان خاطئ':''));
+        var s=await probe(rel,'bytes=-1024');if(dead())return;
+        var se=/bytes (\d+)-(\d+)\/(\d+)/.exec(s.cr);set('sk-rs',G,'Range من آخر الملف bytes=-1024',(s.st===206&&s.n===1024&&se&&+se[2]===total-1)?'pass':'warn','الحالة '+s.st+' — بايتات '+s.n+(s.cr?' — '+s.cr:''));
+      }else{set('sk-rm',G,'Range من منتصف الملف','warn','حجم الملف صغير أو غير معروف');set('sk-rs',G,'Range من آخر الملف bytes=-1024','warn','حجم الملف صغير أو غير معروف')}
+    }catch(e){
+      ['sk-r0','sk-rm','sk-rs'].forEach(function(k){set(k,G,k==='sk-r0'?'Range من البداية bytes=0-1023':(k==='sk-rm'?'Range من منتصف الملف':'Range من آخر الملف bytes=-1024'),'warn','تعذّر طلب fetch ('+(e&&e.message||e)+'). هذا لا يعني فشل الفيديو، فنتيجة القفز بالأسفل هي الأدق.')});
+    }
+    // ---- الفيديو
+    v.muted=true;v.pause();v.removeAttribute('src');v.load();v.src=rel;v.load();
+    $('sks').textContent='⏳ ينتظر تحميل بيانات الفيديو (حتى دقيقتين)…';
+    var r=await once(v,['loadedmetadata'],120000);if(dead())return;
+    if(r!=='loadedmetadata'){
+      var why=r==='error'?('خطأ '+((v.error&&v.error.code)||'?')+(v.error&&v.error.message?': '+v.error.message:'')+' — الملف غير موجود أو الصيغة غير مدعومة'):'انتهت المهلة (دقيقتان)';
+      set('sk-meta',G,'تحميل الفيديو وقراءة المدة','fail',why+'\nتأكد من اسم الملف ومجلده في الأعلى.');
+      ['sk-s50','sk-s90','sk-s10'].forEach(function(k){set(k,G,k==='sk-s50'?'قفز إلى 50% ثم استمرار التشغيل':(k==='sk-s90'?'قفز إلى 90% ثم استمرار التشغيل':'رجوع إلى 10% ثم استمرار التشغيل'),'man','تخطّى: الفيديو لم يُحمَّل')});
+      badge('skb','bad','فشل');$('sks').textContent=why;return;
+    }
+    var dur=v.duration;
+    set('sk-meta',G,'تحميل الفيديو وقراءة المدة',(isFinite(dur)&&dur>0)?'pass':'fail','المدة '+(isFinite(dur)?dur.toFixed(1)+' ث':'غير معروفة')+' — الأبعاد '+v.videoWidth+'×'+v.videoHeight);
+    if(!isFinite(dur)||dur<3){badge('skb','wait','تحذير');$('sks').textContent='المدة غير معروفة أو قصيرة جدًا، لا يمكن فحص القفز.';return}
+    var steps=[['sk-s50',0.5,'قفز إلى 50%'],['sk-s90',0.9,'قفز إلى 90%'],['sk-s10',0.1,'رجوع إلى 10%']],fails=0;
+    for(var i=0;i<steps.length;i++){
+      var k=steps[i][0],tg=dur*steps[i][1],title=steps[i][2]+' ثم استمرار التشغيل',t0=Date.now();
+      $('sks').textContent='⏳ '+steps[i][2]+' ('+tg.toFixed(1)+' ث)…';
+      var pr=once(v,['seeked'],30000);v.currentTime=tg;var rr=await pr;if(dead())return;
+      if(rr!=='seeked'){fails++;set(k,G,title,'fail',rr==='error'?'حدث خطأ أثناء القفز':'لم يكتمل القفز خلال 30 ثانية (الخادم لا يدعم التقديم أو يبدأ من أول الملف)');continue}
+      var took=((Date.now()-t0)/1000).toFixed(1),dpos=Math.abs(v.currentTime-tg),p0=v.currentTime;
+      try{await v.play()}catch(e){}
+      await sleep(2500);if(dead())return;var adv=v.currentTime-p0;v.pause();
+      var need=Math.min(0.5,Math.max(0.1,(dur-tg)*0.5));
+      var okPos=dpos<=Math.max(2,dur*0.05),okAdv=adv>=need||v.ended;
+      if(!okPos||!okAdv)fails++;
+      set(k,G,title,(okPos&&okAdv)?'pass':'fail','استغرق القفز '+took+' ث — الموضع بعد القفز '+p0.toFixed(1)+' ث (المطلوب '+tg.toFixed(1)+')'+(okPos?'':' ← بعيد عن الهدف')+' — تقدّم التشغيل '+adv.toFixed(1)+' ث'+(okAdv?'':' ← الفيديو لم يتقدّم'));
+    }
+    badge('skb',fails?'bad':'ok',fails?'فيه فشل':'القفز سليم');
+    $('sks').textContent=fails?'فشل بعض القفزات — راجع التفاصيل في الملخّص.':'كل القفزات نجحت والتشغيل استمر بعدها.';
+    $('sks').style.color=fails?'#f87171':'#4ade80';
+  }
+  $('skgo').onclick=runSeek;
+  $('skstop').onclick=function(){skSession++;try{$('vs').pause()}catch(e){}badge('skb','idle','متوقف');$('sks').textContent='';};
+
+  // ===== الكل =====
+  var running=false;
+  async function runAll(){
+    if(running)return;running=true;var b=$('runall');b.disabled=true;b.textContent='⏳ جاري الفحص…';
+    try{runEnv();await runWv();await runSeek()}catch(e){set('run-err','خطأ في الفحص','استثناء غير متوقع','fail',String(e&&e.stack||e))}
+    b.disabled=false;b.textContent='▶ أعد الفحوص التلقائية';running=false;
+  }
+  $('runall').onclick=runAll;
+  window.__rtTestAll={runEnv:runEnv,runWv:runWv,runSeek:runSeek,runAll:runAll,rows:allRows};
+  // عند الفتح: فحوص خفيفة بلا حوارات ولا تنزيل
+  function boot(){runEnv();runWv();render()}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+
 </body>
 </html>
