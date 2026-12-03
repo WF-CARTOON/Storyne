@@ -128,6 +128,7 @@ var ROOT=(window.__CHAT_ROOT__)||'rt_test_chat';
 var LIMIT=100;
 var $=function(i){return document.getElementById(i)};
 var B=window.RosTrickBackground||null,P=window.RosTrickPush||null;
+function rtWait(fn){var n=0;(function t(){if(window.RosTrickBackground||window.RosTrickPush){try{fn()}catch(e){}return}if(++n<60)setTimeout(t,150)})()}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function log(m){var l=$('log');l.textContent=new Date().toLocaleTimeString('en-GB')+'  '+m+'\n'+l.textContent}
@@ -317,6 +318,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&!es
 toForm();
 if(!S.name)$('panel').classList.add('open');
 ensureSubs();
+if(!B||!P)rtWait(function(){var g=function(){B=window.RosTrickBackground||B;P=window.RosTrickPush||P;ensureSubs()};g();setTimeout(g,800);log('✓ تم الاتصال بالجسر')});
 start();
 })();
 </script>
