@@ -166,5 +166,9 @@
   "widget-lab.html": {
     "op": "add",
     "timestamp": 1796312213632
+  },
+  "app/uploads/test-image.png": {
+    "op": "add",
+    "timestamp": 1796312226762
   }
 }
