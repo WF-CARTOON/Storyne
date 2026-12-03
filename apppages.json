@@ -170,5 +170,10 @@
   "app/uploads/test-image.png": {
     "op": "add",
     "timestamp": 1796312226762
+  },
+  "app/uploads/test-alert.mp3": {
+    "op": "update",
+    "timestamp": 1796312255910,
+    "pin": "auto"
   }
 }
