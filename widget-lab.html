@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مختبر الويدجت</title>
+<style>
+:root{--bg:#0b1220;--card:#131c2e;--line:#22304a;--tx:#e8eefc;--mut:#8fa0c0;--ac:#2dd4bf;--ac2:#60a5fa;--bad:#f87171;--ok:#4ade80;--warn:#fbbf24}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:max(14px,env(safe-area-inset-top)) 14px 40px}
+h1{font-size:20px;margin:6px 0 2px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 14px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+nav a{color:var(--ac2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
+nav a.on{background:var(--ac2);color:#06101f;border-color:var(--ac2)}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px}
+h2{font-size:15px;margin:0 0 10px;color:var(--ac)}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;background:#0b1424;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--ac)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;border:0;border-radius:12px;padding:10px 14px;background:var(--ac);color:#04201c;font-weight:700;cursor:pointer}
+button.sec{background:#1c2a44;color:var(--tx);font-weight:600}
+button.bad{background:#3b1d24;color:#fecaca}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;background:#0e182a}
+.st b{display:block;font-size:11px;color:var(--mut);font-weight:500}
+.ok{color:var(--ok)}.no{color:var(--bad)}.wn{color:var(--warn)}
+.hint{font-size:12px;color:var(--mut);margin:8px 0 0}
+.alarm{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px;font-size:13px}
+.alarm small{color:var(--mut);display:block}
+#log{font:12px/1.6 ui-monospace,Menlo,monospace;background:#070d19;border:1px solid var(--line);border-radius:12px;padding:10px;max-height:220px;overflow:auto;white-space:pre-wrap;direction:ltr;text-align:left}
+.pre{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pre button{text-align:right;font-weight:600;background:#1c2a44;color:var(--tx);line-height:1.4}
+.pre button small{display:block;color:var(--mut);font-weight:400;font-size:11px}
+.banner{border:1px dashed var(--warn);color:var(--warn);border-radius:12px;padding:10px;font-size:13px;margin:0 0 14px;display:none}
+</style>
+</head>
+<body>
+<h1>مختبر الويدجت</h1>
+<p class="sub">صفحة تجريبية لويدجت الشاشة الرئيسية (خطة Pro). فعّل «ويدجت الشاشة الرئيسية» في المنصة قبل البناء.</p>
+<div class="banner" id="banner"></div>
+
+<section>
+<h2>الحالة</h2>
+<div class="grid">
+<div class="st"><b>الواجهة</b><span id="stApi">—</span></div>
+<div class="st"><b>الويدجت المفعّلة</b><span id="stSlots">—</span></div>
+<div class="st"><b>المضاف للشاشة (هذا الرقم)</b><span id="stCount">—</span></div>
+<div class="st"><b>المحفوظ</b><span id="stSaved">—</span></div>
+</div>
+<div class="btns"><button class="sec" id="bRefresh">تحديث الحالة</button><button id="bPin">أضفه لشاشتي الرئيسية</button></div>
+<p class="hint">زر الإضافة يفتح نافذة النظام لتأكيدك (أندرويد 8 فأعلى). في الإصدارات الأقدم أضِفه بالضغط المطوّل على الشاشة الرئيسية ← الويدجت.</p>
+</section>
+
+<section>
+<h2>المحتوى</h2>
+<label>رقم الويدجت</label>
+<select id="slot"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select>
+<div class="row">
+<div><label>العنوان (title)</label><input id="title" value="الصلاة القادمة"></div>
+<div><label>النص الكبير (text)</label><input id="text" value="العصر 3:15"></div>
+</div>
+<label>سطر ثانوي (sub)</label><input id="sub" value="بعد ساعة و10 دقائق">
+<label>صفوف (سطر لكل صف، «الاسم | القيمة»، وعلامة * في البداية للتمييز)</label>
+<textarea id="rows" rows="4"></textarea>
+<div class="row">
+<div><label>الخلفية bg</label><input id="bg" dir="ltr" value="#1E293B"></div>
+<div><label>النص fg</label><input id="fg" dir="ltr" value="#FFFFFF"></div>
+</div>
+<div class="row">
+<div><label>اللون المميز accent</label><input id="accent" dir="ltr" value="#5EEAD4"></div>
+<div><label>صفحة تُفتح عند الضغط (اختياري)</label><input id="page" placeholder="index.html" dir="ltr"></div>
+</div>
+<div class="btns"><button id="bSet">حفظ في الويدجت</button><button class="sec" id="bGet">قراءة المحفوظ</button><button class="bad" id="bClear">مسح</button></div>
+</section>
+
+<section>
+<h2>أمثلة جاهزة</h2>
+<div class="pre">
+<button id="pNext">الصلاة القادمة<small>عنوان + نص + سطر ثانوي</small></button>
+<button id="pRows">جدول الصلوات<small>5 صفوف مع تمييز</small></button>
+<button id="pOrders">لوحة طلبات<small>ألوان مخصصة</small></button>
+<button id="pTimeline">جدول زمني تجريبي<small>يتبدّل كل دقيقة (3 مواعيد)</small></button>
+</div>
+<p class="hint">مثال الجدول الزمني يخزّن 3 محتويات بمواعيدها؛ يتبدّل الويدجت عند كل موعد حتى لو أُغلق التطبيق. على الأجهزة التي تمنع المنبّهات الدقيقة قد يتأخر التبديل قليلاً.</p>
+</section>
+
+<section><h2>السجل</h2><div id="log"></div></section>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  function log(m){var l=$('log');l.textContent=new Date().toLocaleTimeString('en-GB')+'  '+m+'\n'+l.textContent}
+  function W(){return window.RosTrickWidgets||null}
+  function slot(){return parseInt($('slot').value,10)||1}
+  function collect(){
+    var d={title:$('title').value,text:$('text').value,sub:$('sub').value,bg:$('bg').value,fg:$('fg').value,accent:$('accent').value};
+    var p=$('page').value.trim(); if(p) d.page=p;
+    var rows=[];
+    $('rows').value.split('\n').forEach(function(line){
+      line=line.trim(); if(!line) return;
+      var hi=false; if(line.charAt(0)==='*'){hi=true;line=line.slice(1).trim()}
+      var parts=line.split('|'); var r={l:(parts[0]||'').trim(),v:(parts.slice(1).join('|')||'').trim()}; if(hi) r.hi=true; rows.push(r);
+    });
+    if(rows.length) d.rows=rows;
+    return d;
+  }
+  function fill(d){
+    d=d||{};
+    ['title','text','sub','bg','fg','accent','page'].forEach(function(k){ if(d[k]!==undefined) $(k).value=d[k]; });
+    $('rows').value=(d.rows||[]).map(function(r){return (r.hi?'* ':'')+r.l+' | '+r.v}).join('\n');
+  }
+  function status(){
+    var w=W();
+    if(!w){ $('stApi').textContent='غير متاحة'; $('stApi').className='no'; $('stSlots').textContent='—'; $('stCount').textContent='—'; $('stSaved').textContent='—';
+      $('banner').style.display='block'; $('banner').textContent='واجهة RosTrickWidgets غير موجودة: افتح الصفحة من التطبيق المبني بعد تفعيل «ويدجت الشاشة الرئيسية» (Pro) في المنصة.'; return; }
+    $('stApi').textContent='متاحة'; $('stApi').className='ok';
+    var a=w.available()||{}; 
+    $('stSlots').textContent=a.enabled?((a.names&&a.names.length?a.names.join('، '):'')||(a.slots+' ويدجت')):'غير مفعّلة في البناء';
+    $('stSlots').className=a.enabled?'ok':'no';
+    $('banner').style.display=a.enabled?'none':'block';
+    if(!a.enabled) $('banner').textContent='الويدجت غير مفعّلة في هذا البناء: فعّل الخيار في المنصة (Pro) ثم أعد البناء.';
+    $('stCount').textContent=String(w.count(slot()));
+    var g=w.get(slot()); $('stSaved').textContent=g&&Object.keys(g).length?((g.title||g.text||'محتوى محفوظ')+(g.timeline?(' · '+g.timeline.length+' موعد'):'')):'لا شيء';
+  }
+  function save(d,label){
+    var w=W(); if(!w){log('الواجهة غير متاحة');return}
+    var ok=w.set(slot(),d); log((label||'حفظ')+' → '+(ok?'تم':'رفض (تحقق من تفعيل الويدجت)')); status();
+  }
+  $('bSet').onclick=function(){save(collect())};
+  $('bGet').onclick=function(){var w=W(); if(!w)return log('الواجهة غير متاحة'); var g=w.get(slot()); log('get: '+JSON.stringify(g)); if(g) fill(g); status()};
+  $('bClear').onclick=function(){var w=W(); if(!w)return log('الواجهة غير متاحة'); log('clear → '+w.clear(slot())); status()};
+  $('bPin').onclick=function(){var w=W(); if(!w)return log('الواجهة غير متاحة'); log('pin → '+(w.pin(slot())?'طُلبت الإضافة':'غير مدعوم هنا، أضِفه يدوياً من قائمة الويدجت')); setTimeout(status,1500)};
+  $('bRefresh').onclick=status; $('slot').onchange=status;
+  $('pNext').onclick=function(){var d={title:'الصلاة القادمة',text:'العصر 3:15',sub:'بعد ساعة و10 دقائق'}; fill(d); save(d,'مثال')};
+  $('pRows').onclick=function(){var d={title:'مواقيت اليوم',rows:[{l:'الفجر',v:'4:50'},{l:'الظهر',v:'12:05'},{l:'العصر',v:'3:15',hi:true},{l:'المغرب',v:'6:02'},{l:'العشاء',v:'7:32'}]}; fill(d); save(d,'مثال')};
+  $('pOrders').onclick=function(){var d={title:'طلبات اليوم',text:'28',sub:'3 قيد التجهيز',bg:'#7C2D12',fg:'#FFEDD5',accent:'#FDBA74',size:40}; fill(d); save(d,'مثال')};
+  $('pTimeline').onclick=function(){
+    var n=Date.now(), m=60000;
+    var d={title:'جدول تجريبي',text:'الآن: البداية',sub:'سيتبدّل بعد دقيقة',timeline:[
+      {at:n+1*m,text:'بعد دقيقة ✔',sub:'سيتبدّل مرة أخرى'},
+      {at:n+2*m,text:'بعد دقيقتين ✔✔',sub:'آخر تبديل',accent:'#FBBF24'},
+      {at:n+3*m,text:'انتهى الجدول',sub:'عاد لونه الأصلي'}]};
+    save(d,'جدول زمني (3 مواعيد)');
+  };
+  fill({}); $('rows').value='الفجر | 4:50\nالظهر | 12:05\n* العصر | 3:15';
+  status(); setInterval(status,15000);
+})();
+</script>
+</body>
+</html>
