@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مختبر الإشعارات</title>
+<style>
+:root{--bg:#0b1220;--card:#131c2e;--line:#22304a;--tx:#e8eefc;--mut:#8fa0c0;--ac:#2dd4bf;--ac2:#60a5fa;--bad:#f87171;--ok:#4ade80;--warn:#fbbf24}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:max(14px,env(safe-area-inset-top)) 14px 40px}
+h1{font-size:20px;margin:6px 0 2px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 14px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+nav a{color:var(--ac2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px}
+nav a.on{background:var(--ac2);color:#06101f;border-color:var(--ac2)}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px}
+h2{font-size:15px;margin:0 0 10px;color:var(--ac)}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;background:#0b1424;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--ac)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;border:0;border-radius:12px;padding:10px 14px;background:var(--ac);color:#04201c;font-weight:700;cursor:pointer}
+button.sec{background:#1c2a44;color:var(--tx);font-weight:600}
+button.bad{background:#3b1d24;color:#fecaca}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;background:#0e182a}
+.st b{display:block;font-size:11px;color:var(--mut);font-weight:500}
+.ok{color:var(--ok)}.no{color:var(--bad)}.wn{color:var(--warn)}
+.hint{font-size:12px;color:var(--mut);margin:8px 0 0}
+.alarm{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px;font-size:13px}
+.alarm small{color:var(--mut);display:block}
+#log{font:12px/1.6 ui-monospace,Menlo,monospace;background:#070d19;border:1px solid var(--line);border-radius:12px;padding:10px;max-height:220px;overflow:auto;white-space:pre-wrap;direction:ltr;text-align:left}
+.pre{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pre button{text-align:right;font-weight:600;background:#1c2a44;color:var(--tx);line-height:1.4}
+.pre button small{display:block;color:var(--mut);font-weight:400;font-size:11px}
+.banner{border:1px dashed var(--warn);color:var(--warn);border-radius:12px;padding:10px;font-size:13px;margin:0 0 14px;display:none}
+</style>
+</head>
+<body>
+<h1>🔔 مختبر الإشعارات</h1>
+<p class="sub">جرّب كل ميزات الإشعار الجديدة: الصورة والصوت وإيقاف الصوت والإشعار الفوري والمجدول.</p>
+<nav><a class="on" href="notif-lab.html">المختبر</a><a href="muezzin.html">المؤذن</a><a href="chat.html">الدردشة</a></nav>
+<div class="banner" id="outside">أنت خارج تطبيق RosTrick (متصفح عادي): الجسر غير موجود، فسيعمل فقط اختبار «Notification القياسي» بالأسفل.</div>
+
+<section>
+  <h2>1) حالة الجهاز</h2>
+  <div class="grid" id="stat"></div>
+  <div class="btns">
+    <button class="sec" id="bPerm">طلب إذن الإشعارات</button>
+    <button class="sec" id="bExact">طلب إذن المنبّهات الدقيقة</button>
+    <button class="sec" id="bRef">تحديث الحالة</button>
+  </div>
+  <p class="hint">«الصوت المخصّص» يظهر ✓ فقط إذا اخترت خيار البناء «صوت مخصص للإشعارات». بدونه تشتغل أصوات: افتراضي / بدون / منبّه.</p>
+</section>
+
+<section>
+  <h2>2) مصدرا الاختبار</h2>
+  <label>الصورة (رابط https أو مسار ملف داخل التطبيق)</label>
+  <input id="img" dir="ltr" placeholder="https://… أو test-image.png">
+  <label>الصوت المخصّص (رابط https أو مسار ملف داخل التطبيق)</label>
+  <input id="snd" dir="ltr" placeholder="https://… أو test-alert.mp3">
+  <p class="hint">الملفان الجاهزان <b>test-image.png</b> و<b>test-alert.mp3</b> مرفقان بجانب الصفحة: ارفعهما بجذر ملفات التطبيق (أو ضع رابط https لهما). الحقلان يُحفظان على الجهاز.</p>
+</section>
+
+<section>
+  <h2>3) إشعار فوري <small style="color:var(--mut);font-weight:400">RosTrickBackground.notify</small></h2>
+  <label>العنوان</label><input id="t" value="إشعار تجريبي">
+  <label>النص</label><input id="x" value="هذا إشعار من مختبر RosTrick">
+  <div class="row">
+    <div><label>الصورة</label><select id="mImg"><option value="none">بدون</option><option value="src">من الحقل بالأعلى</option></select></div>
+    <div><label>الصوت</label><select id="mSnd"><option value="default">افتراضي</option><option value="silent">بدون صوت</option><option value="alarm">منبّه النظام</option><option value="custom">مخصّص (من الحقل)</option></select></div>
+  </div>
+  <div class="row">
+    <div><label>قناة الصوت (stream)</label><select id="stream"><option value="notification">notification</option><option value="alarm">alarm (يُسمع والجوال صامت)</option><option value="media">media</option></select></div>
+    <div><label>أقصى مدة (ثانية)</label><input id="max" type="number" min="5" max="900" value="30"></div>
+  </div>
+  <div class="btns">
+    <button id="bNow">أرسل الآن</button>
+    <button class="bad" id="bStop">إيقاف الصوت</button>
+  </div>
+</section>
+
+<section>
+  <h2>4) إشعار مجدول <small style="color:var(--mut);font-weight:400">schedule / cancel / list</small></h2>
+  <div class="row">
+    <div><label>بعد كم ثانية</label><input id="after" type="number" min="5" value="20"></div>
+    <div><label>معرّف المنبّه</label><input id="sid" dir="ltr" value="lab_test"></div>
+  </div>
+  <p class="hint">يستخدم نفس الحقول (العنوان والنص والصورة والصوت والقناة) من القسم 3. أغلق التطبيق أو اقفل الشاشة بعد الجدولة وانتظر الإشعار.</p>
+  <div class="btns">
+    <button id="bSch">جدولة</button>
+    <button class="sec" id="bList">عرض المجدولة</button>
+    <button class="bad" id="bAll">إلغاء الكل</button>
+  </div>
+  <div id="alarms"></div>
+</section>
+
+<section>
+  <h2>5) وصفات جاهزة</h2>
+  <div class="pre" id="pre"></div>
+  <p class="hint">كل وصفة تملأ الحقول وترسل إشعاراً فورياً لتجربة حالة معينة.</p>
+</section>
+
+<section>
+  <h2>6) Notification القياسي <small style="color:var(--mut);font-weight:400">new Notification(…, {image, silent})</small></h2>
+  <div class="btns">
+    <button id="bWeb">إشعار بصورة</button>
+    <button class="sec" id="bWebS">إشعار صامت</button>
+  </div>
+  <p class="hint">هذا هو الكود الذي يكتبه أي مطوّر ويب، والتطبيق يحوّله لإشعار حقيقي بالصورة وبدون صوت عند الطلب.</p>
+</section>
+
+<section>
+  <h2>السجل</h2>
+  <div id="log"></div>
+</section>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var B=window.RosTrickBackground||null;
+function log(m){var l=$('log');l.textContent=new Date().toLocaleTimeString('en-GB')+'  '+m+'\n'+l.textContent}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}}
+$('img').value=ls('lab_img')||'test-image.png';
+$('snd').value=ls('lab_snd')||'test-alert.mp3';
+$('img').oninput=function(){ls('lab_img',this.value)};
+$('snd').oninput=function(){ls('lab_snd',this.value)};
+if(!B)$('outside').style.display='block';
+
+function stat(){
+  var g=$('stat'),a=B?B.available():{},items=[
+    ['داخل التطبيق',!!B],
+    ['خدمة الخلفية',!!a.service],
+    ['الجدولة',!!a.scheduler],
+    ['الصوت المخصّص',!!a.sound],
+    ['إذن الإشعارات',B?B.notificationsAllowed():('Notification' in window&&Notification.permission==='granted')],
+    ['المنبّهات الدقيقة',B?B.canExactAlarms():false]
+  ];
+  g.innerHTML=items.map(function(i){return '<div class="st"><b>'+i[0]+'</b><span class="'+(i[1]?'ok':'no')+'">'+(i[1]?'✓ متاح':'✗ غير متاح')+'</span></div>'}).join('');
+}
+function fieldsOk(){return B?true:(log('✗ الجسر غير موجود (افتح الصفحة داخل التطبيق)'),false)}
+function spec(){
+  var o={title:$('t').value,text:$('x').value,stream:$('stream').value,max:+$('max').value||30};
+  if($('mImg').value==='src'&&$('img').value.trim())o.image=$('img').value.trim();
+  var s=$('mSnd').value;
+  if(s==='silent')o.sound='silent';
+  else if(s==='alarm')o.sound='alarm';
+  else if(s==='custom')o.sound=$('snd').value.trim();
+  return o;
+}
+$('bPerm').onclick=function(){if(!fieldsOk())return;log('طلب إذن الإشعارات → '+B.requestNotifications());setTimeout(stat,1500)};
+$('bExact').onclick=function(){if(!fieldsOk())return;log('طلب إذن المنبّهات الدقيقة → '+B.requestExactAlarms());setTimeout(stat,1500)};
+$('bRef').onclick=function(){stat();log('تم تحديث الحالة')};
+$('bNow').onclick=function(){if(!fieldsOk())return;var o=spec();log('notify '+JSON.stringify(o)+' → '+B.notify(o))};
+$('bStop').onclick=function(){if(!fieldsOk())return;log('stopSound → '+B.stopSound())};
+$('bSch').onclick=function(){
+  if(!fieldsOk())return;
+  var o=spec();o.id=$('sid').value.trim()||'lab_test';o['in']=Math.max(5,+$('after').value||20);
+  log('schedule '+JSON.stringify(o)+' → '+B.schedule(o));
+  setTimeout(list,300);
+};
+$('bAll').onclick=function(){if(!fieldsOk())return;log('cancelAll → '+B.cancelAll());list()};
+$('bList').onclick=function(){if(fieldsOk())list()};
+function list(){
+  var box=$('alarms');if(!B){box.innerHTML='';return}
+  var l=B.list();
+  if(!l.length){box.innerHTML='<p class="hint">لا توجد منبّهات مجدولة.</p>';return}
+  l.sort(function(a,b){return a.at-b.at});
+  box.innerHTML=l.map(function(a){
+    var d=new Date(a.at).toLocaleString('ar-SA',{hour:'2-digit',minute:'2-digit',second:'2-digit',day:'numeric',month:'short'});
+    return '<div class="alarm"><div><b>'+esc(a.id)+'</b><small>'+d+(a.sound?' · صوت: '+esc(a.sound):'')+(a.image?' · صورة':'')+'</small></div><button class="bad" data-id="'+esc(a.id)+'">إلغاء</button></div>';
+  }).join('');
+  [].forEach.call(box.querySelectorAll('button'),function(b){b.onclick=function(){log('cancel '+b.dataset.id+' → '+B.cancel(b.dataset.id));list()}});
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+var PRE=[
+ ['صورة فقط','عنوان + نص + صورة بالصوت الافتراضي',{mImg:'src',mSnd:'default',stream:'notification'}],
+ ['بدون صوت','إشعار صامت بصورة',{mImg:'src',mSnd:'silent',stream:'notification'}],
+ ['منبّه النظام','صوت المنبّه الافتراضي، يُسمع والجوال صامت',{mImg:'none',mSnd:'alarm',stream:'alarm'}],
+ ['مخصّص + صورة','نغمة من الحقل مع زر «إيقاف الصوت»',{mImg:'src',mSnd:'custom',stream:'alarm',max:30}],
+ ['مخصّص طويل','يُقطع بعد 8 ثوانٍ (اختبار max)',{mImg:'none',mSnd:'custom',stream:'media',max:8}],
+ ['نص فقط','بلا صورة ولا صوت مخصّص',{mImg:'none',mSnd:'default',stream:'notification'}]
+];
+$('pre').innerHTML=PRE.map(function(p,i){return '<button data-i="'+i+'">'+p[0]+'<small>'+p[1]+'</small></button>'}).join('');
+[].forEach.call($('pre').querySelectorAll('button'),function(b){b.onclick=function(){
+  var p=PRE[+b.dataset.i][2];
+  for(var k in p)$(k).value=p[k];
+  $('t').value=PRE[+b.dataset.i][0];
+  $('bNow').click();
+}});
+
+function webN(silent){
+  if(!('Notification' in window)){log('✗ Notification غير مدعوم');return}
+  var go=function(){
+    try{
+      var img=$('img').value.trim(),o={body:'إشعار عبر واجهة المتصفح القياسية',silent:!!silent};
+      if(!silent&&img)o.image=img;
+      if(silent&&img)o.image=img;
+      var n=new Notification(silent?'إشعار صامت (web)':'إشعار بصورة (web)',o);
+      log('new Notification ✓ '+JSON.stringify(o));
+    }catch(e){log('✗ '+e)}
+  };
+  if(Notification.permission==='granted')go();
+  else Notification.requestPermission().then(function(r){log('الإذن: '+r);if(r==='granted')go()});
+}
+$('bWeb').onclick=function(){webN(false)};
+$('bWebS').onclick=function(){webN(true)};
+
+stat();list();
+log(B?'جاهز. available() = '+JSON.stringify(B.available()):'خارج التطبيق');
+})();
+</script>
+</body>
+</html>
