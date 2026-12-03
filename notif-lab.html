@@ -122,6 +122,7 @@ button:disabled{opacity:.45}
 (function(){
 var $=function(i){return document.getElementById(i)};
 var B=window.RosTrickBackground||null;
+function rtWait(fn){var n=0;(function t(){if(window.RosTrickBackground||window.RosTrickPush){try{fn()}catch(e){}return}if(++n<60)setTimeout(t,150)})()}
 function log(m){var l=$('log');l.textContent=new Date().toLocaleTimeString('en-GB')+'  '+m+'\n'+l.textContent}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}}
 $('img').value=ls('lab_img')||'test-image.png';
@@ -211,6 +212,7 @@ $('bWeb').onclick=function(){webN(false)};
 $('bWebS').onclick=function(){webN(true)};
 
 stat();list();
+if(!B)rtWait(function(){B=window.RosTrickBackground||null;if(B){$('outside').style.display='none';stat();log('✓ تم الاتصال بالجسر')}});
 log(B?'جاهز. available() = '+JSON.stringify(B.available()):'خارج التطبيق');
 })();
 </script>
