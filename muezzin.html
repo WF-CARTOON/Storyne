@@ -118,6 +118,7 @@ button:active{transform:scale(.97)}button:disabled{opacity:.45}
 (function(){
 var $=function(i){return document.getElementById(i)};
 var B=window.RosTrickBackground||null;
+function rtWait(fn){var n=0;(function t(){if(window.RosTrickBackground||window.RosTrickPush){try{fn()}catch(e){}return}if(++n<60)setTimeout(t,150)})()}
 var DAYS=30, CAP=200, PRAY=[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
 var CITIES={riyadh:['الرياض',24.7136,46.6753],makkah:['مكة المكرمة',21.3891,39.8579],madinah:['المدينة المنورة',24.4709,39.6122],jeddah:['جدة',21.4858,39.1925],dammam:['الدمام',26.4207,50.0888],abha:['أبها',18.2164,42.5053],tabuk:['تبوك',28.3838,36.5662],cairo:['القاهرة',30.0444,31.2357],dubai:['دبي',25.2048,55.2708],kuwait:['الكويت',29.3759,47.9774],doha:['الدوحة',25.2854,51.5310],amman:['عمّان',31.9454,35.9284],custom:['موقع مخصّص',0,0]};
 var cfg={city:'riyadh',lat:24.7136,lng:46.6753,method:4,on:{Fajr:1,Dhuhr:1,Asr:1,Maghrib:1,Isha:1},sndMode:'alarm',snd:'',sndFajr:'',max:240,img:''};
@@ -329,7 +330,7 @@ function run(force){
     renderToday();tick();status();log('✗ '+loadErr);
   });
 }
-function boot(){toForm();renderToday();status();run(false)}
+function boot(){toForm();renderToday();status();run(false);if(!B)rtWait(function(){B=window.RosTrickBackground||null;if(B){var o=$('outside');if(o)o.style.display='none';status();log('✓ تم الاتصال بالجسر')}})}
 boot();
 })();
 </script>
