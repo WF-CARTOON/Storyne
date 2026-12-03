@@ -35,7 +35,8 @@
     "enabled": false
   },
   "firebase": {
-    "enabled": false
+    "enabled": true,
+    "google_services_b64": "ewogICJwcm9qZWN0X2luZm8iOiB7CiAgICAicHJvamVjdF9udW1iZXIiOiAiNTM5MzE3MjU0NDkzIiwKICAgICJmaXJlYmFzZV91cmwiOiAiaHR0cHM6Ly96YXgtYXBwLTk4ZjNhLWRlZmF1bHQtcnRkYi5maXJlYmFzZWlvLmNvbSIsCiAgICAicHJvamVjdF9pZCI6ICJ6YXgtYXBwLTk4ZjNhIiwKICAgICJzdG9yYWdlX2J1Y2tldCI6ICJ6YXgtYXBwLTk4ZjNhLmFwcHNwb3QuY29tIgogIH0sCiAgImNsaWVudCI6IFsKICAgIHsKICAgICAgImNsaWVudF9pbmZvIjogewogICAgICAgICJtb2JpbGVzZGtfYXBwX2lkIjogIjE6NTM5MzE3MjU0NDkzOmFuZHJvaWQ6YWJmOGU0M2RiYzRlYzAwNWYxMTBiNCIsCiAgICAgICAgImFuZHJvaWRfY2xpZW50X2luZm8iOiB7CiAgICAgICAgICAicGFja2FnZV9uYW1lIjogImNvbS50b3MuZ2FtZXMucGx1cyIKICAgICAgICB9CiAgICAgIH0sCiAgICAgICJvYXV0aF9jbGllbnQiOiBbXSwKICAgICAgImFwaV9rZXkiOiBbCiAgICAgICAgewogICAgICAgICAgImN1cnJlbnRfa2V5IjogIkFJemFTeUNtVUdCaWZvMThnNm1zYzB0Y205MGhrcXM4cXFKYy01cyIKICAgICAgICB9CiAgICAgIF0sCiAgICAgICJzZXJ2aWNlcyI6IHsKICAgICAgICAiYXBwaW52aXRlX3NlcnZpY2UiOiB7CiAgICAgICAgICAib3RoZXJfcGxhdGZvcm1fb2F1dGhfY2xpZW50IjogW10KICAgICAgICB9CiAgICAgIH0KICAgIH0sCiAgICB7CiAgICAgICJjbGllbnRfaW5mbyI6IHsKICAgICAgICAibW9iaWxlc2RrX2FwcF9pZCI6ICIxOjUzOTMxNzI1NDQ5MzphbmRyb2lkOmM0N2JlNzNlYzg0MzQ1MmVmMTEwYjQiLAogICAgICAgICJhbmRyb2lkX2NsaWVudF9pbmZvIjogewogICAgICAgICAgInBhY2thZ2VfbmFtZSI6ICJjb20uemF4dG9uLmFwcCIKICAgICAgICB9CiAgICAgIH0sCiAgICAgICJvYXV0aF9jbGllbnQiOiBbXSwKICAgICAgImFwaV9rZXkiOiBbCiAgICAgICAgewogICAgICAgICAgImN1cnJlbnRfa2V5IjogIkFJemFTeUNtVUdCaWZvMThnNm1zYzB0Y205MGhrcXM4cXFKYy01cyIKICAgICAgICB9CiAgICAgIF0sCiAgICAgICJzZXJ2aWNlcyI6IHsKICAgICAgICAiYXBwaW52aXRlX3NlcnZpY2UiOiB7CiAgICAgICAgICAib3RoZXJfcGxhdGZvcm1fb2F1dGhfY2xpZW50IjogW10KICAgICAgICB9CiAgICAgIH0KICAgIH0KICBdLAogICJjb25maWd1cmF0aW9uX3ZlcnNpb24iOiAiMSIKfQ=="
   },
   "analytics": {
     "enabled": false
@@ -51,10 +52,10 @@
     "min_version": 120,
     "force_version": 0
   },
-  "update_mode": "silent_updates",
+  "update_mode": "visible",
   "update_reload": false,
   "update_toast": true,
-  "update_notif": true,
+  "update_notif": false,
   "deeplinks": {
     "enabled": true,
     "scheme": "",
@@ -63,6 +64,10 @@
     ],
     "verify": false,
     "extra_fingerprints": []
+  },
+  "widgets": {
+    "enabled": true,
+    "names": []
   },
   "ocr": {
     "enabled": true,
