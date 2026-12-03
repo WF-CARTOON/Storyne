@@ -85,6 +85,19 @@ button:disabled{opacity:.45}
 <button id="pRows">جدول الصلوات<small>5 صفوف مع تمييز</small></button>
 <button id="pOrders">لوحة طلبات<small>ألوان مخصصة</small></button>
 <button id="pTimeline">جدول زمني تجريبي<small>يتبدّل كل دقيقة (3 مواعيد)</small></button>
+<button id="pImgBg">صورة خلفية<small>صورة مولّدة + تعتيم + زوايا مدوّرة</small></button>
+<button id="pImgSide">صورة على الجنب<small>صورة + نص</small></button>
+<button id="pClock">ساعة حيّة<small>الوقت الفعلي + التاريخ (من وقت الجهاز)</small></button>
+<button id="pCd2">عدّاد بعد يومين<small>«يومان و5 ساعات» ويُحدَّث كل ساعة</small></button>
+<button id="pCd2m">عدّاد بعد دقيقتين<small>عدّاد حيّ بالثواني ثم نص «انتهى» (أندرويد 7+)</small></button>
+<button id="pBtns">أزرار + شريط تقدّم<small>زران يفتحان صفحات + تقدّم 60%</small></button>
+<button id="pFonts">خط مختلف<small>سيريف / آلة كاتبة (دوّر الخط بالضغط)</small></button>
+<button id="pChats">محادثات (قائمة)<small>صور أشخاص + شارة غير مقروء؛ الضغط على صف يفتح الصفحة مع ?with=اسم</small></button>
+<button id="pDown">تحميلاتي (قائمة)<small>ملفات بشريط تقدّم + زر تحديث وإضافة في الرأس</small></button>
+<button id="pMarks">مرجعيات (قائمة)<small>بدون صور: مواقع وروابط، وزر بحث ونجمة</small></button>
+<button id="pPhotos">صوري (شبكة)<small>6 صور بشبكة 3 أعمدة، ضغط الصورة يفتح ?photo=رقم</small></button>
+<button id="pEmpty">قائمة فارغة<small>يظهر نص «لا توجد محادثات»</small></button>
+<button id="pSync">مزامنة التصميم<small>يجلب widgets.json وصوره من المشروع</small></button>
 </div>
 <p class="hint">مثال الجدول الزمني يخزّن 3 محتويات بمواعيدها؛ يتبدّل الويدجت عند كل موعد حتى لو أُغلق التطبيق. على الأجهزة التي تمنع المنبّهات الدقيقة قد يتأخر التبديل قليلاً.</p>
 </section>
@@ -147,6 +160,36 @@ button:disabled{opacity:.45}
       {at:n+3*m,text:'انتهى الجدول',sub:'عاد لونه الأصلي'}]};
     save(d,'جدول زمني (3 مواعيد)');
   };
+  function makeImg(){
+    var c=document.createElement('canvas'); c.width=640; c.height=360; var x=c.getContext('2d');
+    var g=x.createLinearGradient(0,0,640,360); g.addColorStop(0,'#0f766e'); g.addColorStop(.5,'#2563eb'); g.addColorStop(1,'#7c3aed'); x.fillStyle=g; x.fillRect(0,0,640,360);
+    x.fillStyle='rgba(255,255,255,.18)'; for(var i=0;i<6;i++){x.beginPath();x.arc(80+i*110,90+(i%2)*160,60+i*6,0,7);x.fill();}
+    return c.toDataURL('image/jpeg',0.8);
+  }
+  $('pImgBg').onclick=function(){var d={layout:'image_bg',image:makeImg(),dim:35,radius:22,title:'عرض اليوم',text:'خصم 30%',sub:'ينتهي الليلة'}; save(d,'صورة خلفية')};
+  $('pImgSide').onclick=function(){var d={layout:'image_side',side:'start',image:makeImg(),radius:18,bg:'#0F172A',title:'الصلاة القادمة',text:'العصر 3:15',sub:'بعد ساعة'}; save(d,'صورة جنب')};
+  $('pClock').onclick=function(){var d={title:'الرياض',clock:{time:'h:mm',date:'EEEE d MMMM',tz:'Asia/Riyadh'},accent:'#FBBF24'}; fill(d); save(d,'ساعة حيّة')};
+  $('pCd2').onclick=function(){var d={title:'مسابقة رمضان',countdown:{to:Date.now()+2*86400000+5*3600000+600000,label:'السحب بعد',done:'بدأ السحب! 🎉'},progress:{v:60,max:100},buttons:[{t:'شارك الآن',page:'index.html'}]}; fill(d); save(d,'عدّاد بعد يومين')};
+  $('pCd2m').onclick=function(){var d={title:'عدّاد تجريبي',countdown:{to:Date.now()+2*60000,label:'ينتهي بعد',done:'انتهى العدّاد ✔'}}; fill(d); save(d,'عدّاد بعد دقيقتين')};
+  $('pBtns').onclick=function(){var d={title:'متجري',text:'عرض اليوم',sub:'خصم 20%',progress:{v:60,max:100},buttons:[{t:'تسوّق',page:'index.html'},{t:'طلباتي',page:'index.html'}]}; fill(d); save(d,'أزرار + تقدّم')};
+  var fi=0, FS=['serif','mono','condensed','casual','black','light','medium','sans'];
+  $('pFonts').onclick=function(){var f=FS[fi++%FS.length]; var d={title:'خط: '+f,text:'مرحباً 123',font:f}; fill(d); save(d,'خط '+f)};
+  function avatar(ch,hue){var c=document.createElement('canvas'); c.width=c.height=96; var x=c.getContext('2d'); x.fillStyle='hsl('+hue+',55%,45%)'; x.fillRect(0,0,96,96); x.fillStyle='#fff'; x.font='bold 54px sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(ch,48,52); return c.toDataURL('image/jpeg',0.8);}
+  $('pChats').onclick=function(){var d={mode:'list',title:'محادثاتي',empty:'لا توجد محادثات',tools:[{icon:'refresh'},{icon:'add',page:'index.html?new=1'}],items:[
+    {t:'سارة',s:'وينك؟ تعال بسرعة',img:avatar('س',340),badge:'3',page:'index.html?with=sara'},
+    {t:'أحمد',s:'تمام شكراً لك',img:avatar('أ',210),page:'index.html?with=ahmad'},
+    {t:'فريق العمل',s:'غداً الاجتماع الساعة 10',img:avatar('ف',140),badge:'12',page:'index.html?with=team'},
+    {t:'ماما',s:'الله يحفظك',img:avatar('م',30),page:'index.html?with=mama'}]}; save(d,'محادثات (قائمة)')};
+  $('pDown').onclick=function(){var d={mode:'list',title:'تحميلاتي',empty:'لا توجد تحميلات',shape:'round',tools:[{icon:'refresh'},{icon:'settings',page:'index.html?settings=1'}],items:[
+    {t:'تقرير.pdf',s:'يحمّل... 40%',p:40,page:'index.html?file=report'},
+    {t:'فيديو الرحلة.mp4',s:'يحمّل... 85%',p:85,page:'index.html?file=trip'},
+    {t:'صوت.mp3',s:'اكتمل',p:100,badge:'✔',page:'index.html?file=audio'}]}; save(d,'تحميلاتي (قائمة)')};
+  $('pMarks').onclick=function(){var d={mode:'list',title:'المرجعيات',shape:'square',tools:[{icon:'search',page:'index.html?search=1'},{icon:'star'}],items:[
+    {t:'ويكيبيديا',s:'ar.wikipedia.org',page:'index.html?url=wiki'},{t:'الأخبار',s:'news.example.com',page:'index.html?url=news'},{t:'متجري',s:'shop.example.com',page:'index.html?url=shop'},{t:'بريدي',s:'mail.example.com',page:'index.html?url=mail'}]}; save(d,'مرجعيات (قائمة)')};
+  $('pPhotos').onclick=function(){var its=[],i; for(i=1;i<=6;i++) its.push({t:'صورة '+i,img:avatar(String(i),i*55),badge:i===2?'جديد':'',page:'index.html?photo='+i}); var d={mode:'grid',cols:3,title:'صوري',shape:'round',tools:[{icon:'add',page:'index.html?add=1'}],items:its}; save(d,'صوري (شبكة)')};
+  $('pEmpty').onclick=function(){var d={mode:'list',title:'محادثاتي',empty:'لا توجد محادثات',items:[]}; save(d,'قائمة فارغة')};
+  (function(){var q=location.search; if(q&&/[?&](with|file|url|photo|new|search|settings|add)=?/.test(q)){var b=document.createElement('div'); b.style.cssText='position:fixed;top:8px;left:8px;right:8px;z-index:9;background:#0d9488;color:#fff;padding:10px 12px;border-radius:10px;font-size:14px;text-align:center'; b.textContent='✔ فُتحت الصفحة من ويدجت — الاستعلام: '+q; document.body.appendChild(b);}})();
+  $('pSync').onclick=function(){var w=W(); if(!w)return log('الواجهة غير متاحة'); log('sync → '+(w.sync?w.sync():'غير مدعوم (تطبيق قديم)')); setTimeout(status,3000)};
   fill({}); $('rows').value='الفجر | 4:50\nالظهر | 12:05\n* العصر | 3:15';
   status(); setInterval(status,15000);
 })();
