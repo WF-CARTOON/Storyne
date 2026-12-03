@@ -67,7 +67,11 @@
   },
   "widgets": {
     "enabled": true,
-    "names": []
+    "names": [
+      "ماهو؟",
+      "ماذا لو؟",
+      "أين؟"
+    ]
   },
   "ocr": {
     "enabled": true,
