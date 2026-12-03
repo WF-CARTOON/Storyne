@@ -168,8 +168,8 @@
     "timestamp": 1796321934208
   },
   "app/uploads/test-image.png": {
-    "op": "add",
-    "timestamp": 1796312226762
+    "op": "update",
+    "timestamp": 1796321948201
   },
   "app/uploads/test-alert.mp3": {
     "op": "update",
