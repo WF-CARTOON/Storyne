@@ -79,6 +79,13 @@ pre.code{direction:ltr;text-align:left;background:var(--bg);border-radius:10px;p
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(20,28,38,.94);color:#fff;padding:9px 16px;border-radius:18px;font-size:14px;max-width:86%;display:none;z-index:9;text-align:center}
 .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sub);margin-left:6px}
 .cdot.on{background:var(--ok)}.cdot.bad{background:var(--bad)}
+.chips{margin:4px -3px 2px}.chip{display:inline-block;margin:3px;padding:7px 13px;border-radius:18px;background:rgba(127,145,164,.22);font-size:13.5px}
+.chip.on{background:var(--acc);color:#fff}
+.dz{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.dz select,.dz input[type=text]{background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:6px 8px;max-width:58%;font-size:14px}
+.dz input[type=color]{width:46px;height:30px;border:0;padding:0;background:none}
+.dz input[type=range]{width:50%}
+.wprev{margin:8px 0 2px;height:70px;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px}
 </style>
 </head>
 <body>
@@ -148,6 +155,32 @@ pre.code{direction:ltr;text-align:left;background:var(--bg);border-radius:10px;p
         <div class="hint">المعرّف الداخلي: <span id="sUid" dir="ltr"></span></div>
       </div>
 
+      <div class="card" id="dsCard">
+        <h3>🎨 تصميم الويدجت (حر)</h3>
+        <div class="hint" style="margin:0 0 4px">اختر قالباً جاهزاً ثم عدّل ما تشاء. يُحفظ في هذا الجهاز ويُطبّق على الويدجت فوراً.</div>
+        <div class="chips" id="dsPre"></div>
+        <div class="dz"><span>النمط</span><select id="dsMode"><option value="list">قائمة</option><option value="grid">شبكة (صور)</option></select></div>
+        <div class="dz" id="dsColsRow"><span>أعمدة الشبكة</span><select id="dsCols"><option value="0">تلقائي</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
+        <div class="dz"><span>لون الخلفية</span><input type="color" id="dsBg"></div>
+        <div class="dz"><span>شفافية الخلفية</span><input type="range" id="dsAlpha" min="20" max="100" step="5"></div>
+        <div class="dz"><span>لون الكلام</span><input type="color" id="dsFg"></div>
+        <div class="dz"><span>لون التمييز</span><input type="color" id="dsAcc"></div>
+        <div class="dz"><span>استدارة الحواف: <b id="dsRadV"></b></span><input type="range" id="dsRad" min="0" max="48" step="2"></div>
+        <div class="dz"><span>الخط</span><select id="dsFont"><option value="sans">عادي</option><option value="medium">متوسط</option><option value="light">رفيع</option><option value="condensed">ضيّق</option><option value="black">ثقيل</option><option value="serif">سيرف</option><option value="mono">أحادي</option><option value="casual">يدوي</option></select></div>
+        <div class="dz"><span>شكل الصور</span><select id="dsShape"><option value="circle">دائرة</option><option value="round">دائرة مربعة</option><option value="square">مربع</option></select></div>
+        <div class="dz"><span>عدد المحادثات</span><select id="dsN"><option value="5">5</option><option value="8">8</option><option value="10">10</option><option value="15">15</option></select></div>
+        <div class="dz"><span>إظهار الشريط العلوي</span><input type="checkbox" id="dsHdr"></div>
+        <div class="dz"><span>عنوان الويدجت</span><input type="text" id="dsTitle" maxlength="24" placeholder="محادثاتي"></div>
+        <div class="dz"><span>الزر 1</span><select id="dsB1"></select></div>
+        <div class="dz"><span>الزر 2</span><select id="dsB2"></select></div>
+        <div class="dz"><span>الزر 3</span><select id="dsB3"></select></div>
+        <div class="dz"><span>لون أيقونات الأزرار</span><input type="color" id="dsTc"></div>
+        <div class="dz"><span>خلفية دائرية للأزرار</span><input type="checkbox" id="dsTbOn"></div>
+        <div class="dz" id="dsTbRow"><span>لون خلفية الأزرار</span><input type="color" id="dsTb"></div>
+        <button class="btn sec" id="dsReset">استرجاع الافتراضي</button>
+        <p class="hint" style="margin:10px 0 0">ملاحظة: الويدجت لا يعرض GIF متحركاً ولا صفحة HTML؛ يعرض صوراً ثابتة ونصوصاً فقط (حدود الأندرويد).</p>
+      </div>
+
       <div class="card">
         <h3>🧪 فحص الويدجت (لكل جهاز)</h3>
         <div class="kv"><span>الحساب على هذا الجهاز</span><span id="wAcc">—</span></div>
@@ -156,6 +189,7 @@ pre.code{direction:ltr;text-align:left;background:var(--bg);border-radius:10px;p
         <div class="kv"><span>ويدجتات على الشاشة الرئيسية</span><span id="wCnt">—</span></div>
         <div class="kv"><span>آخر إرسال للويدجت</span><span id="wLast">—</span></div>
         <div class="kv"><span>عدد العناصر المُرسلة</span><span id="wN">—</span></div>
+        <div class="kv"><span>استدارة الحواف في الويدجت</span><span id="wRad">—</span></div>
         <button class="btn" id="wPush">تحديث الويدجت الآن</button>
         <button class="btn sec" id="wPin">إضافة الويدجت للشاشة الرئيسية</button>
         <button class="btn sec" id="wShow">عرض ما حفظه الويدجت</button>
@@ -352,7 +386,7 @@ function boot(){
   clearInterval(hbT);hbT=setInterval(function(){if(!document.hidden)api('users/'+me.uid,{method:'PATCH',body:{seen:SV}}).catch(function(){})},25000);
   if(wInbox)wInbox.stop();
   wInbox=watch('inbox/'+me.uid,'',onInbox);
-  waitWidget();
+  dsInit();waitWidget();
   routeFromUrl();
 }
 function routeFromUrl(){
@@ -364,6 +398,9 @@ function routeFromUrl(){
   }else if(/[?&]new=1/.test(q)){
     try{history.replaceState({v:'vList'},'',PAGE)}catch(e){}
     openNew();
+  }else if(/[?&]settings=1/.test(q)){
+    try{history.replaceState({v:'vList'},'',PAGE)}catch(e){}
+    renderSettings();go('vSet',true);
   }else if(/[?&]refresh=1/.test(q)){
     try{history.replaceState({v:'vList'},'',PAGE)}catch(e){}
     toast('تم تحديث الويدجت');scheduleWidget(true);
@@ -557,6 +594,67 @@ function autoGrow(){var t=$('cIn');t.style.height='auto';t.style.height=Math.min
 /* ---------- الويدجت ---------- */
 var Wst={last:0,n:0,err:'',acc:''};
 var wT=0,wTries=0;
+/* ---------- تصميم الويدجت الحر ---------- */
+var BTN={refresh:{q:'?refresh=1',l:'تحديث'},add:{q:'?new=1',l:'محادثة جديدة'},search:{q:'?new=1',l:'بحث عن مستخدم'},settings:{q:'?settings=1',l:'الإعدادات'}};
+var PRE={
+  light:{l:'فاتح',bg:'#F5F7FA',fg:'#0F172A',acc:'#2EA6FF',tc:'#0F172A',tb:'#E2E8F0'},
+  dark:{l:'داكن',bg:'#17212B',fg:'#FFFFFF',acc:'#2EA6FF',tc:'#FFFFFF',tb:'#2B3A4A'},
+  paper:{l:'ورقي',bg:'#FFF8E7',fg:'#3B2F1E',acc:'#C77D1A',tc:'#3B2F1E',tb:'#F1E3BF'},
+  green:{l:'أخضر',bg:'#E8F5E9',fg:'#1B3A20',acc:'#2E9E4F',tc:'#1B3A20',tb:'#CDE8D0'},
+  rose:{l:'وردي',bg:'#FDECEF',fg:'#4A1D2B',acc:'#E0457B',tc:'#4A1D2B',tb:'#F8CFD9'},
+  night:{l:'ليلي',bg:'#0B1220',fg:'#E6EDF7',acc:'#7C9CFF',tc:'#E6EDF7',tb:'#1B2740'}
+};
+var DS_DEF={mode:'list',cols:0,bg:'#F5F7FA',alpha:100,fg:'#0F172A',acc:'#2EA6FF',rad:28,font:'sans',shape:'circle',n:15,hdr:true,title:'',b1:'refresh',b2:'add',b3:'',tc:'#0F172A',tbOn:false,tb:'#E2E8F0'};
+function getDS(){
+  var o={},k,sv=null;for(k in DS_DEF)o[k]=DS_DEF[k];
+  try{sv=JSON.parse(ls('tg_ds')||'null')}catch(e){}
+  if(sv&&typeof sv==='object')for(k in DS_DEF)if(sv[k]!==undefined&&sv[k]!==null)o[k]=sv[k];
+  o.rad=Math.max(0,Math.min(48,parseInt(o.rad,10)||0));o.n=Math.max(1,Math.min(15,parseInt(o.n,10)||15));
+  o.alpha=Math.max(20,Math.min(100,parseInt(o.alpha,10)||100));o.cols=parseInt(o.cols,10)||0;
+  return o;
+}
+function saveDS(o){ls('tg_ds',JSON.stringify(o))}
+function alphaHex(c,a){
+  if(!/^#[0-9a-fA-F]{6}$/.test(c))return '#F5F7FA';
+  if(a>=100)return c;
+  var h=Math.round(a*2.55).toString(16);if(h.length<2)h='0'+h;
+  return '#'+h.toUpperCase()+c.slice(1);
+}
+function dsRead(){
+  var o=getDS();
+  o.mode=$('dsMode').value;o.cols=parseInt($('dsCols').value,10)||0;o.bg=$('dsBg').value;o.alpha=parseInt($('dsAlpha').value,10)||100;
+  o.fg=$('dsFg').value;o.acc=$('dsAcc').value;o.rad=parseInt($('dsRad').value,10)||0;o.font=$('dsFont').value;o.shape=$('dsShape').value;
+  o.n=parseInt($('dsN').value,10)||15;o.hdr=$('dsHdr').checked;o.title=$('dsTitle').value.replace(/^\s+|\s+$/g,'');
+  o.b1=$('dsB1').value;o.b2=$('dsB2').value;o.b3=$('dsB3').value;o.tc=$('dsTc').value;o.tbOn=$('dsTbOn').checked;o.tb=$('dsTb').value;
+  return o;
+}
+function dsFill(o){
+  $('dsMode').value=o.mode;$('dsCols').value=String(o.cols);$('dsBg').value=o.bg;$('dsAlpha').value=String(o.alpha);$('dsFg').value=o.fg;$('dsAcc').value=o.acc;
+  $('dsRad').value=String(o.rad);$('dsRadV').textContent=String(o.rad);$('dsFont').value=o.font;$('dsShape').value=o.shape;$('dsN').value=String(o.n);
+  $('dsHdr').checked=!!o.hdr;$('dsTitle').value=o.title;$('dsB1').value=o.b1;$('dsB2').value=o.b2;$('dsB3').value=o.b3;
+  $('dsTc').value=o.tc;$('dsTbOn').checked=!!o.tbOn;$('dsTb').value=o.tb;
+  $('dsColsRow').style.display=o.mode==='grid'?'':'none';$('dsTbRow').style.display=o.tbOn?'':'none';
+}
+function dsChanged(){var o=dsRead();saveDS(o);dsFill(o);scheduleWidget(false)}
+function dsInit(){
+  var pre=$('dsPre'),k;
+  if(pre.childNodes.length){dsFill(getDS());return}
+  for(k in PRE)(function(key){
+    var c=document.createElement('span');c.className='chip';c.textContent=PRE[key].l;
+    c.onclick=function(){var o=dsRead(),p=PRE[key];o.bg=p.bg;o.fg=p.fg;o.acc=p.acc;o.tc=p.tc;o.tb=p.tb;o.alpha=100;saveDS(o);dsFill(o);scheduleWidget(true)};
+    pre.appendChild(c);
+  })(k);
+  ['dsB1','dsB2','dsB3'].forEach(function(id){
+    var sel=$(id),op=document.createElement('option');op.value='';op.textContent='— بدون —';sel.appendChild(op);
+    for(var b in BTN){var o2=document.createElement('option');o2.value=b;o2.textContent=BTN[b].l;sel.appendChild(o2)}
+  });
+  ['dsMode','dsCols','dsBg','dsAlpha','dsFg','dsAcc','dsRad','dsFont','dsShape','dsN','dsHdr','dsTitle','dsB1','dsB2','dsB3','dsTc','dsTbOn','dsTb'].forEach(function(id){
+    var e=$(id);e.onchange=dsChanged;if(id==='dsRad'||id==='dsAlpha'||id==='dsTitle')e.oninput=dsChanged;
+  });
+  $('dsReset').onclick=function(){ls('tg_ds',null);dsFill(getDS());scheduleWidget(true);toast('رجع التصميم الافتراضي')};
+  dsFill(getDS());
+}
+
 function waitWidget(){
   // التطبيق يحقن الجسر بعد اكتمال الصفحة، فننتظره بدل فحصه مرة واحدة
   var n=0;(function t(){
@@ -568,15 +666,23 @@ function scheduleWidget(now){clearTimeout(wT);wT=setTimeout(pushWidget,now?30:70
 function pushWidget(){
   var W=window.RosTrickWidgets;
   if(!W||!me){updW();return false}
-  var items=sortedInbox().slice(0,15).map(function(x){
+  var D=getDS();
+  var items=sortedInbox().slice(0,D.n).map(function(x){
     var e=x.e,it={t:String(e.n||e.u||'مستخدم').slice(0,40),s:((e.f===me.uid?'أنت: ':'')+String(e.t)).replace(/\s+/g,' ').slice(0,70),page:PAGE+'?with='+x.uid};
     var im=avatarData(e.n||e.u);if(im)it.img=im;
     if(e.c>0)it.badge=e.c>99?'99+':String(e.c);
     return it;
   });
-  var d={mode:'list',title:('محادثات '+me.name).slice(0,28),empty:'لا توجد محادثات — افتح التطبيق وابحث عن مستخدم',
-    tools:[{icon:'refresh',page:PAGE+'?refresh=1'},{icon:'add',page:PAGE+'?new=1'}],
-    items:items,bg:'#F5F7FA',fg:'#0F172A',accent:'#2ea6ff',radius:28,shape:'circle',page:PAGE};
+  var tools=[];
+  [D.b1,D.b2,D.b3].forEach(function(k){
+    if(!k||!BTN[k])return;
+    var t={icon:k,page:PAGE+BTN[k].q};t.color=D.tc;if(D.tbOn)t.bg=D.tb;tools.push(t);
+  });
+  var d={mode:D.mode,title:(D.title||('محادثات '+me.name)).slice(0,28),empty:'لا توجد محادثات — افتح التطبيق وابحث عن مستخدم',
+    tools:tools,header:!!D.hdr,font:D.font,
+    items:items,bg:alphaHex(D.bg,D.alpha),fg:D.fg,accent:D.acc,radius:D.rad,shape:D.shape,page:PAGE};
+  if(D.mode==='grid'&&D.cols>0)d.cols=D.cols;
+  Wst.rad=D.rad;
   var ok=false;try{ok=!!W.set(1,d)}catch(e){Wst.err=String(e)}
   Wst.last=Date.now();Wst.n=items.length;Wst.acc='@'+me.user;Wst.err=ok?'':(Wst.err||'set رجع false');
   log('الويدجت ← '+items.length+' عنصر ('+(ok?'تم':'فشل')+')');
@@ -595,6 +701,8 @@ function updW(){
   }
   s('wLast',Wst.last?fmtTime(Wst.last)+(Wst.err?' — '+Wst.err:''):'لم يُرسل بعد',Wst.err?'no':'');
   s('wN',Wst.last?String(Wst.n):'—');
+  var rd=null;try{if(W){var g=W.get(1);if(g&&g.radius!==undefined)rd=g.radius}}catch(e){}
+  s('wRad',rd===null?(Wst.rad===undefined?'—':'أُرسل '+Wst.rad+' (لم يُقرأ من الويدجت)'):String(rd)+' (محفوظ في الويدجت)');
 }
 
 /* ---------- الإعدادات ---------- */
