@@ -177,8 +177,8 @@
     "pin": "auto"
   },
   "widgets.json": {
-    "op": "add",
-    "timestamp": 1796355687900
+    "op": "update",
+    "timestamp": 1796406661216
   },
   "chat1.html": {
     "op": "update",
