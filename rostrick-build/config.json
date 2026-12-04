@@ -18,6 +18,7 @@
     "media_download",
     "bg_service",
     "bg_scheduler",
+    "notif_sound",
     "overlay",
     "screen_capture"
   ],
