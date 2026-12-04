@@ -175,5 +175,9 @@
     "op": "update",
     "timestamp": 1796332138410,
     "pin": "auto"
+  },
+  "widgets.json": {
+    "op": "add",
+    "timestamp": 1796355687900
   }
 }
