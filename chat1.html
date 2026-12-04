@@ -86,6 +86,21 @@ pre.code{direction:ltr;text-align:left;background:var(--bg);border-radius:10px;p
 .dz input[type=color]{width:46px;height:30px;border:0;padding:0;background:none}
 .dz input[type=range]{width:50%}
 .wprev{margin:8px 0 2px;height:70px;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.pk-ov{position:fixed;left:0;right:0;top:0;bottom:0;z-index:99999;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .16s}
+.pk-ov.on{opacity:1}
+.pk-box{width:100%;max-width:360px;max-height:78%;display:flex;flex-direction:column;background:var(--panel);color:var(--txt);border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.45);overflow:hidden;transform:translateY(14px) scale(.97);transition:transform .18s}
+.pk-ov.on .pk-box{transform:none}
+.pk-h{padding:18px 20px 10px;font-size:17px;font-weight:700}
+.pk-l{overflow-y:auto;padding:4px 10px 8px;-webkit-overflow-scrolling:touch}
+.pk-o{display:flex;align-items:center;padding:13px 12px;border-radius:14px;font-size:16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pk-o:active{background:rgba(127,145,164,.18)}
+.pk-o.sel{background:rgba(46,166,255,.14);font-weight:600}
+.pk-o .t{flex:1}
+.pk-r{width:20px;height:20px;border-radius:50%;border:2px solid var(--sub);flex:none;margin-right:12px;box-sizing:border-box}
+.pk-o.sel .pk-r{border-color:var(--acc);background:radial-gradient(circle,var(--acc) 0,var(--acc) 45%,transparent 50%)}
+.pk-c{padding:6px 14px 14px;text-align:left}
+.pk-c button{background:none;border:0;color:var(--acc);font:inherit;font-weight:700;font-size:15px;padding:10px 16px;border-radius:12px}
+.dz select{pointer-events:none}
 </style>
 </head>
 <body>
@@ -159,7 +174,8 @@ pre.code{direction:ltr;text-align:left;background:var(--bg);border-radius:10px;p
         <h3>🎨 تصميم الويدجت (حر)</h3>
         <div class="hint" style="margin:0 0 4px">اختر قالباً جاهزاً ثم عدّل ما تشاء. يُحفظ في هذا الجهاز ويُطبّق على الويدجت فوراً.</div>
         <div class="chips" id="dsPre"></div>
-        <div class="dz"><span>النمط</span><select id="dsMode"><option value="list">قائمة</option><option value="grid">شبكة (صور)</option></select></div>
+        <div class="dz"><span>النمط</span><select id="dsMode"><option value="list">قائمة</option><option value="grid">شبكة (صور)</option><option value="carousel">معرض كبير (أسهم)</option></select></div>
+        <div class="dz" id="dsPerRow"><span>صور بكل صفحة</span><select id="dsPer"><option value="1">1 (أكبر)</option><option value="2">2</option><option value="3">3</option></select></div>
         <div class="dz" id="dsColsRow"><span>أعمدة الشبكة</span><select id="dsCols"><option value="0">تلقائي</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
         <div class="dz"><span>لون الخلفية</span><input type="color" id="dsBg"></div>
         <div class="dz"><span>شفافية الخلفية</span><input type="range" id="dsAlpha" min="20" max="100" step="5"></div>
@@ -604,7 +620,7 @@ var PRE={
   rose:{l:'وردي',bg:'#FDECEF',fg:'#4A1D2B',acc:'#E0457B',tc:'#4A1D2B',tb:'#F8CFD9'},
   night:{l:'ليلي',bg:'#0B1220',fg:'#E6EDF7',acc:'#7C9CFF',tc:'#E6EDF7',tb:'#1B2740'}
 };
-var DS_DEF={mode:'list',cols:0,bg:'#F5F7FA',alpha:100,fg:'#0F172A',acc:'#2EA6FF',rad:28,font:'sans',shape:'circle',n:15,hdr:true,title:'',b1:'refresh',b2:'add',b3:'',tc:'#0F172A',tbOn:false,tb:'#E2E8F0'};
+var DS_DEF={mode:'list',cols:0,per:1,bg:'#F5F7FA',alpha:100,fg:'#0F172A',acc:'#2EA6FF',rad:28,font:'sans',shape:'circle',n:15,hdr:true,title:'',b1:'refresh',b2:'add',b3:'',tc:'#0F172A',tbOn:false,tb:'#E2E8F0'};
 function getDS(){
   var o={},k,sv=null;for(k in DS_DEF)o[k]=DS_DEF[k];
   try{sv=JSON.parse(ls('tg_ds')||'null')}catch(e){}
@@ -622,18 +638,18 @@ function alphaHex(c,a){
 }
 function dsRead(){
   var o=getDS();
-  o.mode=$('dsMode').value;o.cols=parseInt($('dsCols').value,10)||0;o.bg=$('dsBg').value;o.alpha=parseInt($('dsAlpha').value,10)||100;
+  o.mode=$('dsMode').value;o.cols=parseInt($('dsCols').value,10)||0;o.per=parseInt($('dsPer').value,10)||1;o.bg=$('dsBg').value;o.alpha=parseInt($('dsAlpha').value,10)||100;
   o.fg=$('dsFg').value;o.acc=$('dsAcc').value;o.rad=parseInt($('dsRad').value,10)||0;o.font=$('dsFont').value;o.shape=$('dsShape').value;
   o.n=parseInt($('dsN').value,10)||15;o.hdr=$('dsHdr').checked;o.title=$('dsTitle').value.replace(/^\s+|\s+$/g,'');
   o.b1=$('dsB1').value;o.b2=$('dsB2').value;o.b3=$('dsB3').value;o.tc=$('dsTc').value;o.tbOn=$('dsTbOn').checked;o.tb=$('dsTb').value;
   return o;
 }
 function dsFill(o){
-  $('dsMode').value=o.mode;$('dsCols').value=String(o.cols);$('dsBg').value=o.bg;$('dsAlpha').value=String(o.alpha);$('dsFg').value=o.fg;$('dsAcc').value=o.acc;
+  $('dsMode').value=o.mode;$('dsCols').value=String(o.cols);$('dsPer').value=String(o.per||1);$('dsBg').value=o.bg;$('dsAlpha').value=String(o.alpha);$('dsFg').value=o.fg;$('dsAcc').value=o.acc;
   $('dsRad').value=String(o.rad);$('dsRadV').textContent=String(o.rad);$('dsFont').value=o.font;$('dsShape').value=o.shape;$('dsN').value=String(o.n);
   $('dsHdr').checked=!!o.hdr;$('dsTitle').value=o.title;$('dsB1').value=o.b1;$('dsB2').value=o.b2;$('dsB3').value=o.b3;
   $('dsTc').value=o.tc;$('dsTbOn').checked=!!o.tbOn;$('dsTb').value=o.tb;
-  $('dsColsRow').style.display=o.mode==='grid'?'':'none';$('dsTbRow').style.display=o.tbOn?'':'none';
+  $('dsColsRow').style.display=o.mode==='grid'?'':'none';$('dsPerRow').style.display=o.mode==='carousel'?'':'none';$('dsTbRow').style.display=o.tbOn?'':'none';
 }
 function dsChanged(){var o=dsRead();saveDS(o);dsFill(o);scheduleWidget(false)}
 function dsInit(){
@@ -648,7 +664,7 @@ function dsInit(){
     var sel=$(id),op=document.createElement('option');op.value='';op.textContent='— بدون —';sel.appendChild(op);
     for(var b in BTN){var o2=document.createElement('option');o2.value=b;o2.textContent=BTN[b].l;sel.appendChild(o2)}
   });
-  ['dsMode','dsCols','dsBg','dsAlpha','dsFg','dsAcc','dsRad','dsFont','dsShape','dsN','dsHdr','dsTitle','dsB1','dsB2','dsB3','dsTc','dsTbOn','dsTb'].forEach(function(id){
+  ['dsMode','dsCols','dsPer','dsBg','dsAlpha','dsFg','dsAcc','dsRad','dsFont','dsShape','dsN','dsHdr','dsTitle','dsB1','dsB2','dsB3','dsTc','dsTbOn','dsTb'].forEach(function(id){
     var e=$(id);e.onchange=dsChanged;if(id==='dsRad'||id==='dsAlpha'||id==='dsTitle')e.oninput=dsChanged;
   });
   $('dsReset').onclick=function(){ls('tg_ds',null);dsFill(getDS());scheduleWidget(true);toast('رجع التصميم الافتراضي')};
@@ -682,6 +698,7 @@ function pushWidget(){
     tools:tools,header:!!D.hdr,font:D.font,
     items:items,bg:alphaHex(D.bg,D.alpha),fg:D.fg,accent:D.acc,radius:D.rad,shape:D.shape,page:PAGE};
   if(D.mode==='grid'&&D.cols>0)d.cols=D.cols;
+  if(D.mode==='carousel'){d.per=D.per||1;d.labels='overlay';delete d.font}
   Wst.rad=D.rad;
   var ok=false;try{ok=!!W.set(1,d)}catch(e){Wst.err=String(e)}
   Wst.last=Date.now();Wst.n=items.length;Wst.acc='@'+me.user;Wst.err=ok?'':(Wst.err||'set رجع false');
@@ -760,6 +777,29 @@ document.addEventListener('visibilitychange',function(){
   if(uid&&name&&user){me={uid:uid,name:name,user:user};try{history.replaceState({v:'vList'},'')}catch(e){}boot()}
   else{go('vReg')}
 })();
+})();
+
+/* حوار اختيار مخصّص بدل قائمة النظام */
+(function(){
+  var rows=document.querySelectorAll('.dz');
+  function open(row,sel){
+    if(!sel||sel.disabled)return;
+    var lab=row.querySelector('span'),ov=document.createElement('div');ov.className='pk-ov';
+    var h='<div class="pk-box" role="dialog"><div class="pk-h"></div><div class="pk-l"></div><div class="pk-c"><button type="button">إلغاء</button></div></div>';
+    ov.innerHTML=h;ov.querySelector('.pk-h').textContent=lab?lab.textContent:'';
+    var list=ov.querySelector('.pk-l'),i;
+    for(i=0;i<sel.options.length;i++){(function(o){
+      var d=document.createElement('div');d.className='pk-o'+(o.value===sel.value?' sel':'');
+      d.innerHTML='<span class="t"></span><span class="pk-r"></span>';d.firstChild.textContent=o.text;
+      d.onclick=function(){sel.value=o.value;close();var ev=document.createEvent('Event');ev.initEvent('change',true,true);sel.dispatchEvent(ev);var e2=document.createEvent('Event');e2.initEvent('input',true,true);sel.dispatchEvent(e2)};
+      list.appendChild(d)})(sel.options[i])}
+    function close(){ov.classList.remove('on');setTimeout(function(){if(ov.parentNode)ov.parentNode.removeChild(ov)},180)}
+    ov.onclick=function(e){if(e.target===ov)close()};
+    ov.querySelector('.pk-c button').onclick=close;
+    document.body.appendChild(ov);
+    setTimeout(function(){ov.classList.add('on');var s=list.querySelector('.sel');if(s&&s.scrollIntoView)s.scrollIntoView({block:'center'})},16);
+  }
+  for(var k=0;k<rows.length;k++){(function(row){var sel=row.querySelector('select');if(!sel)return;row.style.cursor='pointer';row.onclick=function(){open(row,sel)}})(rows[k])}
 })();
 </script>
 </body>
