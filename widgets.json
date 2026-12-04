@@ -2,7 +2,49 @@
   "v": 1,
   "widgets": {
     "1": {
-      "radius": 25
+      "radius": 4,
+      "dim": 0,
+      "bg": "#0B1220",
+      "fg": "#E5E7EB",
+      "accent": "#38BDF8",
+      "text": "35,200",
+      "sub": "+12% عن أمس",
+      "mode": "grid",
+      "cols": 3,
+      "shape": "round",
+      "items": [
+        {
+          "t": "الرئيسية",
+          "icon": "home",
+          "ic": "#38BDF8"
+        },
+        {
+          "t": "الرسائل",
+          "icon": "chat",
+          "ic": "#34D399",
+          "badge": "3"
+        },
+        {
+          "t": "السلة",
+          "icon": "cart",
+          "ic": "#FBBF24"
+        },
+        {
+          "t": "المحفظة",
+          "icon": "wallet",
+          "ic": "#A78BFA"
+        },
+        {
+          "t": "الإشعارات",
+          "icon": "bell",
+          "ic": "#F472B6"
+        },
+        {
+          "t": "الإعدادات",
+          "icon": "settings",
+          "ic": "#94A3B8"
+        }
+      ]
     }
   }
 }
