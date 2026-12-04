@@ -576,7 +576,7 @@ function pushWidget(){
   });
   var d={mode:'list',title:('محادثات '+me.name).slice(0,28),empty:'لا توجد محادثات — افتح التطبيق وابحث عن مستخدم',
     tools:[{icon:'refresh',page:PAGE+'?refresh=1'},{icon:'add',page:PAGE+'?new=1'}],
-    items:items,bg:'#17212b',fg:'#ffffff',accent:'#2ea6ff',shape:'circle',page:PAGE};
+    items:items,bg:'#F5F7FA',fg:'#0F172A',accent:'#2ea6ff',radius:28,shape:'circle',page:PAGE};
   var ok=false;try{ok=!!W.set(1,d)}catch(e){Wst.err=String(e)}
   Wst.last=Date.now();Wst.n=items.length;Wst.acc='@'+me.user;Wst.err=ok?'':(Wst.err||'set رجع false');
   log('الويدجت ← '+items.length+' عنصر ('+(ok?'تم':'فشل')+')');
