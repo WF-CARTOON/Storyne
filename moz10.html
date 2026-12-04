@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مذكراتي</title>
+<style>
+:root{--bg:#f4f1ea;--panel:#ffffff;--line:#e6e0d3;--txt:#241f17;--sub:#857b69;--acc:#c27b12;--accT:#ffffff;--bad:#d64545}
+@media (prefers-color-scheme:dark){:root{--bg:#15130f;--panel:#201d17;--line:#2e2a21;--txt:#f3eee3;--sub:#a1957f;--acc:#e0a13a;--accT:#1b1408;--bad:#f06a6a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+.app{height:100%;display:flex;flex-direction:column;max-width:720px;margin:0 auto}
+.top{display:flex;align-items:center;padding:14px 16px 8px;padding-top:calc(14px + env(safe-area-inset-top))}
+.top h1{margin:0;font-size:24px;flex:1}
+.ib{width:42px;height:42px;border-radius:50%;background:var(--panel);box-shadow:0 1px 0 var(--line);font-size:19px;margin-right:8px}
+.srch{margin:6px 16px 10px}
+.srch input{width:100%;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel);outline:none;font-size:15px}
+.list{flex:1;overflow-y:auto;padding:0 16px 96px;-webkit-overflow-scrolling:touch}
+.nt{display:block;width:100%;text-align:right;background:var(--panel);border-radius:16px;padding:13px 14px;margin-bottom:10px;border-right:6px solid var(--c,var(--acc));box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.nt b{display:block;font-size:16px;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt span{display:block;font-size:14px;color:var(--sub);line-height:1.5;max-height:3em;overflow:hidden}
+.nt small{display:block;margin-top:6px;font-size:12px;color:var(--sub)}
+.empty{text-align:center;color:var(--sub);padding:60px 20px;line-height:1.9}
+.fab{position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:var(--acc);color:var(--accT);font-size:30px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.view{display:none;flex-direction:column;height:100%}
+.view.on{display:flex}
+.ed{flex:1;display:flex;flex-direction:column;padding:0 16px 16px}
+.ed input.t{font-size:22px;font-weight:700;border:0;background:none;outline:none;padding:10px 2px;width:100%}
+.ed textarea{flex:1;min-height:200px;border:0;background:none;outline:none;resize:none;font-size:17px;line-height:1.8;padding:4px 2px;width:100%}
+.bar{display:flex;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
+.dots{display:flex;flex:1}
+.dot{width:30px;height:30px;border-radius:50%;margin-left:10px;border:3px solid transparent;background:var(--c)}
+.dot.on{border-color:var(--txt)}
+.pill{padding:9px 14px;border-radius:12px;background:var(--panel);margin-right:8px;font-size:14px}
+.pill.on{background:var(--acc);color:var(--accT)}
+.pill.red.sure{background:var(--bad);color:#fff}
+.card{background:var(--panel);border-radius:16px;padding:14px;margin:0 16px 12px}
+.card h3{margin:0 0 8px;font-size:16px}
+.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv:last-child{border:0}
+.ok{color:#2f9e55}.no{color:var(--bad)}
+.btn{display:block;width:100%;padding:12px;border-radius:12px;background:var(--acc);color:var(--accT);font-weight:700;margin-top:8px}
+.btn.alt{background:var(--bg);color:var(--txt);border:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="view on" id="vList">
+    <div class="top"><h1>📝 مذكراتي</h1><button class="ib" id="bWid" title="الويدجت">🧩</button></div>
+    <div class="srch"><input id="q" type="search" placeholder="ابحث في المذكرات…"></div>
+    <div class="list" id="list"></div>
+    <button class="fab" id="bNew" aria-label="مذكرة جديدة">+</button>
+  </div>
+
+  <div class="view" id="vEdit">
+    <div class="top"><button class="ib" id="bBack" style="margin:0 0 0 8px">→</button><h1 id="edHead">مذكرة</h1></div>
+    <div class="ed">
+      <input class="t" id="edT" placeholder="العنوان" maxlength="80">
+      <textarea id="edX" placeholder="اكتب مذكرتك هنا…"></textarea>
+      <div class="bar">
+        <div class="dots" id="dots"></div>
+        <button class="pill" id="bPin">📌 تثبيت</button>
+        <button class="pill red" id="bDel">🗑 حذف</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="vWid">
+    <div class="top"><button class="ib" id="bWBack" style="margin:0 0 0 8px">→</button><h1>الويدجت</h1></div>
+    <div class="list">
+      <div class="card">
+        <h3>حالة الويدجت</h3>
+        <div class="kv"><span>جسر التطبيق</span><span id="wBr">—</span></div>
+        <div class="kv"><span>الويدجت مفعّل</span><span id="wEn">—</span></div>
+        <div class="kv"><span>آخر إرسال</span><span id="wLast">—</span></div>
+        <div class="kv"><span>عدد المذكرات المعروضة</span><span id="wN">—</span></div>
+      </div>
+      <div class="card">
+        <h3>شكل الويدجت</h3>
+        <div class="kv"><span>النمط</span><span><button class="pill" id="mList">قائمة</button><button class="pill" id="mCard">بطاقة</button></span></div>
+        <button class="btn" id="wPin">➕ إضافة الويدجت للشاشة</button>
+        <button class="btn alt" id="wPush">🔄 تحديث الويدجت الآن</button>
+      </div>
+      <div class="empty" style="padding:10px 20px;font-size:13px">يعرض الويدجت آخر 6 مذكرات (المثبّتة أولاً). اضغط أي مذكرة في الويدجت لفتحها، أو زر + لإضافة مذكرة جديدة.</div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var PAGE=(location.pathname.split('/').pop()||'mozakkarat.html').replace(/[^A-Za-z0-9._-]/g,'')||'mozakkarat.html';
+var COLORS=['#c27b12','#2e86de','#2f9e55','#d64545','#8e5bd6','#6b7a8a'];
+var mem={};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){if(v===undefined)return mem[k]===undefined?null:mem[k];mem[k]=v}return null}
+var notes=[];try{notes=JSON.parse(ls('mz_notes')||'[]')||[]}catch(e){notes=[]}
+var cfg={mode:'list'};try{var c0=JSON.parse(ls('mz_cfg')||'null');if(c0&&c0.mode)cfg=c0}catch(e){}
+function save(){ls('mz_notes',JSON.stringify(notes));schedule()}
+function saveCfg(){ls('mz_cfg',JSON.stringify(cfg))}
+var cur=null,wT=0,tT=0,wst={last:0,n:0,err:''};
+
+function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(tT);tT=setTimeout(function(){e.style.display='none'},2200)}
+function view(id){var v=document.querySelectorAll('.view');for(var i=0;i<v.length;i++)v[i].className='view'+(v[i].id===id?' on':'')}
+function byId(id){for(var i=0;i<notes.length;i++)if(notes[i].id===id)return notes[i];return null}
+function sorted(){return notes.slice().sort(function(a,b){return (b.p?1:0)-(a.p?1:0)||b.u-a.u})}
+function fmt(ts){var d=new Date(ts),n=new Date();var s=d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes();
+  if(d.toDateString()===n.toDateString())return 'اليوم '+s;return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()}
+function snip(x){return String(x||'').replace(/\s+/g,' ').trim()}
+
+function renderList(){
+  var q=$('q').value.trim().toLowerCase(),h='',arr=sorted(),shown=0;
+  for(var i=0;i<arr.length;i++){var n=arr[i];
+    if(q&&(n.t+' '+n.x).toLowerCase().indexOf(q)<0)continue;shown++;
+    h+='<button class="nt" data-id="'+n.id+'" style="--c:'+n.c+'"><b>'+(n.p?'📌 ':'')+esc(n.t||'بدون عنوان')+'</b><span>'+esc(snip(n.x)||'—')+'</span><small>'+fmt(n.u)+'</small></button>';
+  }
+  if(!shown)h='<div class="empty">'+(notes.length?'ما فيه نتائج للبحث':'ما عندك مذكرات بعد.<br>اضغط + لإضافة أول مذكرة')+'</div>';
+  $('list').innerHTML=h;
+  var b=$('list').querySelectorAll('.nt');
+  for(var k=0;k<b.length;k++)(function(el){el.onclick=function(){openNote(el.getAttribute('data-id'))}})(b[k]);
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+function newNote(){
+  var n={id:'n'+Date.now().toString(36)+Math.floor(Math.random()*1000),t:'',x:'',c:COLORS[0],p:false,u:Date.now(),fresh:true};
+  notes.push(n);return n;
+}
+function openNote(id){
+  var n=byId(id);if(!n){toast('المذكرة غير موجودة');view('vList');renderList();return}
+  cur=n;$('edT').value=n.t;$('edX').value=n.x;$('edHead').textContent=n.fresh?'مذكرة جديدة':'تعديل';
+  $('bPin').className='pill'+(n.p?' on':'');confirmDel=false;delBtn();dots();view('vEdit');
+  if(n.fresh)setTimeout(function(){try{$('edT').focus()}catch(e){}},60);
+}
+function dots(){
+  var h='';for(var i=0;i<COLORS.length;i++)h+='<button class="dot'+(cur&&cur.c===COLORS[i]?' on':'')+'" data-c="'+COLORS[i]+'" style="--c:'+COLORS[i]+'"></button>';
+  $('dots').innerHTML=h;var d=$('dots').querySelectorAll('.dot');
+  for(var k=0;k<d.length;k++)(function(el){el.onclick=function(){if(!cur)return;cur.c=el.getAttribute('data-c');touch();dots()}})(d[k]);
+}
+function touch(){if(!cur)return;cur.u=Date.now();delete cur.fresh;save()}
+$('edT').oninput=function(){if(cur){cur.t=this.value;touch()}};
+$('edX').oninput=function(){if(cur){cur.x=this.value;touch()}};
+$('bPin').onclick=function(){if(!cur)return;cur.p=!cur.p;this.className='pill'+(cur.p?' on':'');touch()};
+var confirmDel=false,cdT=0;
+function delBtn(){var b=$('bDel');b.className='pill red'+(confirmDel?' sure':'');b.textContent=confirmDel?'تأكيد الحذف؟':'🗑 حذف'}
+$('bDel').onclick=function(){
+  if(!cur)return;
+  if(!confirmDel){confirmDel=true;delBtn();clearTimeout(cdT);cdT=setTimeout(function(){confirmDel=false;delBtn()},3000);return}
+  notes=notes.filter(function(n){return n!==cur});cur=null;confirmDel=false;save();toast('حُذفت المذكرة');back();
+};
+function back(){
+  if(cur&&!cur.t.trim()&&!cur.x.trim()){notes=notes.filter(function(n){return n!==cur});save()}
+  cur=null;renderList();view('vList');
+}
+$('bBack').onclick=back;
+$('bNew').onclick=function(){openNote(newNote().id)};
+$('q').oninput=renderList;
+$('bWid').onclick=function(){updW();view('vWid')};
+$('bWBack').onclick=function(){view('vList')};
+try{window.onpopstate=function(){}}catch(e){}
+
+/* ---------- الويدجت ---------- */
+function schedule(now){clearTimeout(wT);wT=setTimeout(push,now?30:600)}
+function push(){
+  var W=window.RosTrickWidgets;if(!W){updW();return false}
+  var items=sorted().filter(function(n){return n.t.trim()||n.x.trim()}).slice(0,6).map(function(n){
+    return {t:(n.p?'📌 ':'')+(n.t.trim()||snip(n.x)).slice(0,40),s:snip(n.x).slice(0,90),page:PAGE+'?note='+n.id}});
+  var first=items[0];
+  var d={mode:cfg.mode,title:'مذكراتي',empty:'ما عندك مذكرات — اضغط + لإضافة مذكرة',
+    tools:[{icon:'add',page:PAGE+'?new=1',color:'#C27B12'},{icon:'refresh',page:PAGE+'?refresh=1',color:'#C27B12'}],header:true,
+    items:items,bg:'#FFF8E7',fg:'#241F17',accent:'#C27B12',radius:24,page:PAGE};
+  if(cfg.mode==='card'){d.title=first?first.t:'مذكراتي';d.text=first?first.s:'ما عندك مذكرات — اضغط لإضافة مذكرة';d.page=first?first.page:PAGE+'?new=1'}
+  var ok=false;try{ok=!!W.set(1,d)}catch(e){wst.err=String(e)}
+  wst.last=Date.now();wst.n=items.length;wst.err=ok?'':(wst.err||'set رجع false');updW();return ok;
+}
+function updW(){
+  var W=window.RosTrickWidgets;
+  function s(id,t,c){var e=$(id);e.textContent=t;e.className=c||''}
+  if(!W){s('wBr','غير موجود (افتح الصفحة داخل التطبيق)','no');s('wEn','—')}
+  else{s('wBr','موجود','ok');var a=null;try{a=W.available()}catch(e){}s('wEn',a&&a.enabled?'نعم':'لا — فعّل «الويدجت» في إعدادات البناء',a&&a.enabled?'ok':'no')}
+  s('wLast',wst.last?fmt(wst.last)+(wst.err?' — '+wst.err:''):'لم يُرسل بعد',wst.err?'no':'');
+  s('wN',wst.last?String(wst.n):'—');
+  $('mList').className='pill'+(cfg.mode==='list'?' on':'');$('mCard').className='pill'+(cfg.mode==='card'?' on':'');
+}
+$('mList').onclick=function(){cfg.mode='list';saveCfg();updW();schedule(true)};
+$('mCard').onclick=function(){cfg.mode='card';saveCfg();updW();schedule(true)};
+$('wPush').onclick=function(){if(!window.RosTrickWidgets){toast('الجسر غير موجود — افتح الصفحة داخل التطبيق');updW();return}toast(push()?'تم تحديث الويدجت':'فشل الإرسال')};
+$('wPin').onclick=function(){var W=window.RosTrickWidgets;if(!W){toast('الجسر غير موجود');return}var ok=false;try{ok=!!W.pin(1)}catch(e){}toast(ok?'اتبع نافذة النظام لإضافة الويدجت':'تعذّر طلب إضافة الويدجت')};
+// التطبيق يحقن الجسر بعد اكتمال الصفحة، فننتظره
+(function wait(){var n=0;(function t(){if(window.RosTrickWidgets){schedule(true);return}if(++n<60)setTimeout(t,150)})()})();
+
+/* ---------- مسارات الفتح من الويدجت ---------- */
+renderList();
+var qs=location.search||'',m;
+if((m=/[?&]note=([A-Za-z0-9]+)/.exec(qs)))openNote(m[1]);
+else if(/[?&]new=1/.test(qs))openNote(newNote().id);
+else if(/[?&]refresh=1/.test(qs)){schedule(true);toast('تم تحديث الويدجت')}
+})();
+</script>
+</body>
+</html>
