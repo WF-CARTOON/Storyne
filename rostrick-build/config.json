@@ -1,9 +1,9 @@
 {
-  "app_name": "صخر",
+  "app_name": "صخرة",
   "package_name": "com.tos.games.plus",
   "version_code": 1,
   "version_name": "1.0",
-  "asset_base_host": "storyne.storyne.workers.dev",
+  "asset_base_host": "basil-ss.baslslmanalsady.workers.dev",
   "colors": {
     "primary": "#000000",
     "primary_dark": "#000000",
