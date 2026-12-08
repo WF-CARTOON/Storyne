@@ -1,0 +1,7 @@
+.probe { width: 123px; height: 10px; }
+.t-ok { color: #1b7f3b; }
+.t-bad { color: #b00020; }
+.t-wrap { max-width: 460px; margin: 16px auto; padding: 16px; background: #fff; border-radius: 16px; font-family: sans-serif; }
+.t-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; font-size: .95rem; }
+.t-sum { text-align: center; font-size: 1.4rem; font-weight: 700; margin: 10px 0; }
+.t-btn { padding: 10px 16px; border: 0; border-radius: 10px; background: #2f7d4a; color: #fff; font-size: 1rem; margin: 4px; }
