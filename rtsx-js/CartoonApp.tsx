@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
 
 type Who = "salem" | "noura" | "barghi" | "jad" | "man" | "woman" | "narr";
 type Pose = "idle" | "walk" | "cheer" | "sad" | "point" | "push" | "hold" | "think" | "off";
@@ -986,3 +987,5 @@ export default function CartoonApp() {
     </div>
   );
 }
+
+createRoot(document.getElementById("root") as HTMLElement).render(<CartoonApp />);
